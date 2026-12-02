@@ -48,8 +48,11 @@ def test_schedule_import_and_approval(client, db, world):
 
     r = client.post(f"/api/trimesters/{world.trimester.id}/approve", headers=admin)
     assert r.status_code == 200 and r.json()["approved"] == 2
-    statuses = {l["status"] for l in client.get("/api/lessons", headers=World.auth(world.teacher)).json()}
-    assert statuses == {"scheduled"}
+    assert {l["status"] for l in client.get("/api/lessons", headers=admin).json()} == {"scheduled"}
+    # the teacher sees the real status of their own lesson and only the public one of a colleague's
+    lessons = client.get("/api/lessons", headers=World.auth(world.teacher)).json()
+    assert {l["status"] for l in lessons if l["is_mine"]} == {"scheduled"}
+    assert {l["status"] for l in lessons if not l["is_mine"]} == {"planned"}
 
 
 def test_template_and_reports(client, world):
