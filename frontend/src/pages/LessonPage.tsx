@@ -350,14 +350,19 @@ export default function LessonPage() {
             <div className="text-sm text-gray-500">{l.teacher_position}</div>
           </InfoRow>
         </div>
-        <div className="mt-5">
-          <StatusSteps lesson={l} />
-        </div>
+        {/* the preparation steps concern the teacher and the methodologists; a colleague sees the public status only */}
+        {p.view_details && (
+          <div className="mt-5">
+            <StatusSteps lesson={l} />
+          </div>
+        )}
         {l.status === "annulled" && (
           <div role="status" className="mt-4 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
             <Ban className="mt-0.5 size-4 shrink-0" aria-hidden />
             <div>
-              <b>{t.banner.annulled}</b> {l.annulled_at && fmtDateTime(l.annulled_at, true)}. {l.annul_reason}
+              <b>{t.banner.annulled}</b>
+              {l.annulled_at && ` ${fmtDateTime(l.annulled_at, true)}.`}
+              {l.annul_reason && ` ${l.annul_reason}`}
             </div>
           </div>
         )}

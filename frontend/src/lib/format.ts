@@ -81,6 +81,7 @@ export type Tone = "gray" | "green" | "amber" | "red" | "blue" | "violet" | "sky
 
 const STATUS_TONES: Record<LessonStatus, Tone> = {
   draft: "slate",
+  planned: "blue",
   scheduled: "gray",
   materials_ready: "green",
   confirmed: "blue",

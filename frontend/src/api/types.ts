@@ -9,7 +9,9 @@ export type LessonStatus =
   | "annulled"
   | "completed"
   | "feedback"
-  | "closed";
+  | "closed"
+  // what a colleague sees before the lesson instead of the materials check (never stored)
+  | "planned";
 
 export interface UserBrief {
   id: number;
@@ -94,7 +96,8 @@ export interface Lesson {
   status: LessonStatus;
   status_label: string;
   materials_deadline: string | null;
-  materials: { presentation: boolean; plan: boolean };
+  /** null: hidden from colleagues, like the deadline */
+  materials: { presentation: boolean | null; plan: boolean | null };
   poster_png: string | null;
   attendance_count: number;
   feedback_submitted: number;
