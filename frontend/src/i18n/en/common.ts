@@ -72,6 +72,7 @@ export default {
   },
   status: {
     draft: { label: "Draft schedule", hint: "The schedule is not approved yet" },
+    planned: { label: "Planned", hint: "The lesson is in the schedule" },
     scheduled: { label: "Awaiting materials", hint: "Slides and lesson plan must be uploaded" },
     materials_ready: { label: "Materials uploaded", hint: "Waiting for the final check" },
     confirmed: { label: "Confirmed", hint: "Check passed, the lesson will take place" },
