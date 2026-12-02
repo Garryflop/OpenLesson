@@ -49,3 +49,25 @@ def test_every_screen_shows_the_same_average(client, db, world):
     assert block["stats"]["overall"] == 3.14
     assert "3.14 из 5" in summary
     assert row["avg"] == 3.14
+
+
+def test_received_feedback_lists_only_my_submitted_reviews(client, db, world):
+    lesson = lesson_with_reviews(db, world)
+    # a form that is still open is not a received review
+    db.add(Feedback(lesson_id=lesson.id, author_id=world.obs1.id, status="pending", scores={}, due_at=clock.now()))
+    # a lesson that is not held yet has nothing to show
+    world.lesson(days_ahead=14)
+    db.commit()
+
+    r = client.get("/api/feedback/received", headers=World.auth(world.teacher))
+    assert r.status_code == 200
+    [entry] = r.json()
+    assert entry["lesson"]["id"] == lesson.id
+    assert entry["lesson"]["avg_score"] == 3.14
+    assert len(entry["items"]) == len(SCORES)
+    assert all(f["status"] == "submitted" and f["author"] for f in entry["items"])
+    times = [f["submitted_at"] for f in entry["items"]]
+    assert times == sorted(times, reverse=True)
+
+    # another teacher does not get someone else's reviews
+    assert client.get("/api/feedback/received", headers=World.auth(world.obs1)).json() == []
