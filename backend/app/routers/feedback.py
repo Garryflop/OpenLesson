@@ -11,7 +11,7 @@ from app import clock
 from app.db import get_db
 from app.deps import can_view_lesson_details, ensure, get_current_user, require_admin, require_manager
 from app.i18n import pick, tr
-from app.models import AIAnalysis, Feedback, FeedbackCriterion, FeedbackReply, FeedbackStatus, OpenLesson, User
+from app.models import AIAnalysis, Feedback, FeedbackCriterion, FeedbackReply, FeedbackStatus, LessonStatus, OpenLesson, User
 from app.schemas import CriterionIn, FeedbackIn, ReplyIn
 from app.scoring import lesson_mean, rounded
 from app.serializers import analysis_out, feedback_out, lesson_out, user_brief
@@ -84,6 +84,23 @@ def update_criterion(criterion_id: int, data: CriterionIn, db: Session = Depends
 def my_feedback(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     items = db.scalars(select(Feedback).where(Feedback.author_id == user.id).order_by(Feedback.due_at.desc())).all()
     return [feedback_out(f, include_author=False) | {"lesson": lesson_out(f.lesson, user)} for f in items]
+
+
+@router.get("/feedback/received")
+def received_feedback(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Colleagues' reviews of the open lessons the user has given, one entry per lesson, newest lesson first (spec 8.3)."""
+    lessons = db.scalars(
+        select(OpenLesson)
+        .where(OpenLesson.teacher_id == user.id, OpenLesson.status.in_([LessonStatus.feedback.value, LessonStatus.closed.value]))
+        .order_by(OpenLesson.date.desc())
+    ).all()
+    out = []
+    for lesson in lessons:
+        submitted = sorted(
+            (f for f in lesson.feedbacks if f.status == FeedbackStatus.submitted.value), key=lambda f: f.submitted_at, reverse=True
+        )
+        out.append({"lesson": lesson_out(lesson, user), "items": [feedback_out(f) for f in submitted]})
+    return out
 
 
 def _get(db: Session, feedback_id: int) -> Feedback:
