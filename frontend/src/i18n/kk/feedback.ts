@@ -1,6 +1,22 @@
 import type ru from "../ru/feedback";
 
 export default {
+  // two tabs of the reviews page: reviews of my lessons and the forms I fill in about colleagues' lessons
+  tabs: {
+    label: "Пікір бөлімдері",
+    received: "Әріптестердің мен туралы пікірлері",
+    receivedShort: "Мен туралы",
+    written: "Сабақтар туралы пікірлерім",
+    writtenShort: "Пікірлерім",
+  },
+  receivedSubtitle: "Әріптестердің сіздің ашық сабақтарыңыз туралы пікірлері: бағалар, күшті жақтары және ұсынымдар.",
+  receivedEmptyTitle: "Сабақтарыңыз туралы пікірлер әзірге жоқ",
+  receivedEmptyText:
+    "Әдіскер ашық сабағыңызға қатысушылар тізімін растап, әріптестер форманы толтырғаннан кейін олар осында пайда болады.",
+  reviewsOf: (submitted: number, total: number) => `Пікірлер: ${submitted} / ${total}`,
+  replied: "Сіз жауап бердіңіз",
+  replyAndPdf: "Жауап беру және PDF жүктеу",
+
   // list of my feedback forms
   listSubtitle: "Сіз қатысқан ашық сабақтар бойынша кері байланыс формалары. Толтыру мерзімі — 3 күн.",
   status: {
