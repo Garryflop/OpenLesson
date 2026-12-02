@@ -60,9 +60,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isManager: has("admin", "methodist"),
     canAnalytics: has("admin", "methodist", "dean", "leadership"),
     logout: async () => {
-      await api.post("/api/auth/logout");
-      qc.clear();
+      // the session is dropped locally even if the server is unreachable
+      await api.post("/api/auth/logout").catch(() => undefined);
+      // set "me" first: the mounted query notifies the provider, so RequireAuth redirects to the login page.
+      // qc.clear() here detached that query, and the page stayed signed in until a reload.
       qc.setQueryData(["me"], null);
+      // forget the previous user's data, keeping the "me" query the provider listens to
+      qc.removeQueries({ predicate: (query) => query.queryKey[0] !== "me" });
     },
     refresh: () => void refetch(),
   };
