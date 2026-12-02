@@ -86,7 +86,11 @@ def list_lessons(
     if trimester_id:
         stmt = stmt.where(OpenLesson.trimester_id == trimester_id)
     if status:
-        stmt = stmt.where(OpenLesson.status.in_(status))
+        wanted = set(status)
+        if not (user.is_manager or user.has_role(Role.leadership)) and wanted & (lesson_logic.INTERNAL_BEFORE_LESSON | {lesson_logic.PLANNED}):
+            # others see one public status before the lesson, so a filter must not reveal e.g. a missed deadline
+            wanted |= lesson_logic.INTERNAL_BEFORE_LESSON
+        stmt = stmt.where(OpenLesson.status.in_(wanted))
     if not (user.is_manager or user.has_role(Role.leadership)):
         stmt = stmt.where(OpenLesson.status != S.draft.value)
     if teacher_id:
