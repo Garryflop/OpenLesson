@@ -20,6 +20,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app import clock
 from app.db import Base
+from app.scoring import review_mean, rounded
 
 
 class Role(str, enum.Enum):
@@ -387,8 +388,7 @@ class Feedback(Base):
 
     @property
     def average(self) -> float | None:
-        vals = [int(v) for v in (self.scores or {}).values() if v]
-        return round(sum(vals) / len(vals), 2) if vals else None
+        return rounded(review_mean(self.scores))
 
 
 class FeedbackReply(Base):
