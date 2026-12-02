@@ -65,6 +65,10 @@ STATUS_LABELS_EN = {
     S.feedback.value: "Collecting feedback",
     S.closed.value: "Closed",
 }
+# Colleagues without access to the lesson details see one public status before the lesson: the materials
+# check, its deadline and a missed deadline stay between the teacher and the methodologists. Never stored.
+PLANNED = "planned"
+INTERNAL_BEFORE_LESSON = {S.scheduled.value, S.materials_ready.value, S.confirmed.value, S.violation.value}
 PRE_DEADLINE = {S.scheduled.value, S.materials_ready.value}
 UPLOAD_ALLOWED = {S.draft.value, S.scheduled.value, S.materials_ready.value, S.violation.value}
 MATERIAL_TITLES = {MaterialKind.presentation.value: "Презентация (PPT/PPTX)", MaterialKind.plan.value: "План занятия (DOC/DOCX/PDF)"}
@@ -75,7 +79,13 @@ MATERIAL_TITLES_KK = {MaterialKind.presentation.value: "Презентация (
 Text = str | Callable[[], str]
 
 
+def public_status(status: str) -> str:
+    return PLANNED if status in INTERNAL_BEFORE_LESSON else status
+
+
 def status_label(status: str) -> str:
+    if status == PLANNED:
+        return tr("Запланировано", "Planned", "Жоспарланған")
     return tr(STATUS_LABELS.get(status, status), STATUS_LABELS_EN.get(status, status), STATUS_LABELS_KK.get(status))
 
 

@@ -21,7 +21,7 @@ from app.models import (
 )
 from app.i18n import pick
 from app.scoring import lesson_mean, rounded
-from app.services.lesson_logic import material_title, status_label
+from app.services.lesson_logic import material_title, public_status, status_label
 from app.utils import short_name
 
 
@@ -124,6 +124,9 @@ def lesson_out(lesson: OpenLesson, viewer: User | None = None) -> dict:
     submitted = [f for f in lesson.feedbacks if f.status == FeedbackStatus.submitted.value]
     confirmed = [a for a in lesson.attendances if a.status == AttendanceStatus.confirmed.value]
     dept = lesson.department
+    # a colleague sees only the public status; the materials check is shown to the teacher and the managers
+    details = viewer is None or can_view_lesson_details(viewer, lesson)
+    status = lesson.status if details else public_status(lesson.status)
     return {
         "id": lesson.id,
         "trimester_id": lesson.trimester_id,
@@ -143,12 +146,12 @@ def lesson_out(lesson: OpenLesson, viewer: User | None = None) -> dict:
         "location": location_out(lesson.location),
         "location_text": lesson.location_text,
         "place": lesson.place,
-        "status": lesson.status,
-        "status_label": status_label(lesson.status),
-        "materials_deadline": lesson.effective_deadline,
+        "status": status,
+        "status_label": status_label(status),
+        "materials_deadline": lesson.effective_deadline if details else None,
         "materials": {
-            "presentation": lesson.material("presentation") is not None,
-            "plan": lesson.material("plan") is not None,
+            "presentation": lesson.material("presentation") is not None if details else None,
+            "plan": lesson.material("plan") is not None if details else None,
         },
         "poster_png": file_url(lesson.poster_png),
         "attendance_count": len(confirmed),
@@ -220,12 +223,13 @@ def lesson_detail(lesson: OpenLesson, viewer: User, analyses: list[AIAnalysis]) 
             "poster_generated_at": lesson.poster_generated_at,
             "poster_sent_at": lesson.poster_sent_at,
             "invitation_text": lesson.invitation_text,
-            "original_deadline": lesson.materials_deadline,
-            "extended_deadline": lesson.extended_deadline,
-            "annul_reason": pick(lesson.annul_reason, lesson.annul_reason_en, lesson.annul_reason_kk),
+            "original_deadline": lesson.materials_deadline if details else None,
+            "extended_deadline": lesson.extended_deadline if details else None,
+            # colleagues learn that the lesson is annulled, not why
+            "annul_reason": pick(lesson.annul_reason, lesson.annul_reason_en, lesson.annul_reason_kk) if details else None,
             "annulled_at": lesson.annulled_at,
-            "violation_at": lesson.violation_at,
-            "checked_at": lesson.checked_at,
+            "violation_at": lesson.violation_at if details else None,
+            "checked_at": lesson.checked_at if details else None,
             "feedback_opened_at": lesson.feedback_opened_at,
             "feedback_due_at": lesson.feedback_due_at,
             "feedback_closed_at": lesson.feedback_closed_at,
