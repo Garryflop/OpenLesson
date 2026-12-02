@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.i18n import pick, tr, use_lang
 from app.models import AIAnalysis, Feedback, FeedbackCriterion, FeedbackStatus, MaterialKind, OpenLesson
+from app.scoring import lesson_mean, rounded
 from app.services import app_settings
 from app.services.analytics import department_name
 from app.services.documents import extract_text
@@ -395,8 +396,7 @@ def _first_sentence(text: str | None) -> str | None:
     return s[:200]
 
 
-def _local_feedback(submitted: list[Feedback], averages: list[tuple[str, float]]) -> dict:
-    overall = round(mean(a for _, a in averages), 2) if averages else None
+def _local_feedback(submitted: list[Feedback], averages: list[tuple[str, float]], overall: float | None) -> dict:
     ranked = sorted(averages, key=lambda x: x[1], reverse=True)
     strengths = [tr(f"{t} — {a:.1f} из 5", f"{t} — {a:.1f} out of 5", f"{t} — 5-тен {a:.1f}") for t, a in ranked if a >= 4][:3]
     strengths += [s for s in (_first_sentence(f.strengths) for f in submitted) if s][:2]
@@ -435,6 +435,8 @@ def summarize_feedback(db: Session, lesson: OpenLesson) -> AIAnalysis | None:
         submitted, averages = _feedback_stats(db, lesson)
         if not submitted:
             return None
+        # the same number as on the lesson card (app.scoring), so the model does not average on its own
+        overall = rounded(lesson_mean(submitted))
 
         def llm():
             lines = [tr(f"- {t}: {a} из 5", f"- {t}: {a} out of 5", f"- {t}: 5-тен {a}") for t, a in averages]
@@ -451,6 +453,8 @@ def summarize_feedback(db: Session, lesson: OpenLesson) -> AIAnalysis | None:
                 ))
             prompt = (
                 f"{_lesson_block(lesson)}\n\n"
+                + tr(f"Средняя оценка занятия: {overall} из 5", f"Average score of the lesson: {overall} out of 5",
+                     f"Сабақтың орташа бағасы: 5-тен {overall}") + "\n"
                 + tr("Средние оценки по критериям:", "Average scores by criterion:", "Критерийлер бойынша орташа бағалар:") + "\n"
                 + "\n".join(lines)
                 + "\n\n<feedback>\n" + "\n\n".join(reviews) + "\n</feedback>\n\n"
@@ -468,7 +472,7 @@ def summarize_feedback(db: Session, lesson: OpenLesson) -> AIAnalysis | None:
             )
             return _ask_llm(prompt, FeedbackSummary)
 
-        return _run(db, lesson, "feedback", llm, lambda: _local_feedback(submitted, averages))
+        return _run(db, lesson, "feedback", llm, lambda: _local_feedback(submitted, averages, overall))
 
 
 # ---------- 9.3 invitation --------------------------------------------------------------
