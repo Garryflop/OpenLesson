@@ -20,6 +20,7 @@ from app.models import (
     User,
 )
 from app.i18n import pick
+from app.scoring import lesson_mean, rounded
 from app.services.lesson_logic import material_title, status_label
 from app.utils import short_name
 
@@ -119,10 +120,6 @@ def material_out(m: LessonMaterial) -> dict:
     }
 
 
-def _avg(values: list[float]) -> float | None:
-    return round(sum(values) / len(values), 2) if values else None
-
-
 def lesson_out(lesson: OpenLesson, viewer: User | None = None) -> dict:
     submitted = [f for f in lesson.feedbacks if f.status == FeedbackStatus.submitted.value]
     confirmed = [a for a in lesson.attendances if a.status == AttendanceStatus.confirmed.value]
@@ -157,7 +154,7 @@ def lesson_out(lesson: OpenLesson, viewer: User | None = None) -> dict:
         "attendance_count": len(confirmed),
         "feedback_submitted": len(submitted),
         "feedback_total": len(lesson.feedbacks),
-        "avg_score": _avg([f.average for f in submitted if f.average is not None]),
+        "avg_score": rounded(lesson_mean(submitted)),
         "is_mine": bool(viewer and viewer.id == lesson.teacher_id),
     }
 

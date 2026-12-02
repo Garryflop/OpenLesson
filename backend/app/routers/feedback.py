@@ -13,6 +13,7 @@ from app.deps import can_view_lesson_details, ensure, get_current_user, require_
 from app.i18n import pick, tr
 from app.models import AIAnalysis, Feedback, FeedbackCriterion, FeedbackReply, FeedbackStatus, OpenLesson, User
 from app.schemas import CriterionIn, FeedbackIn, ReplyIn
+from app.scoring import lesson_mean, rounded
 from app.serializers import analysis_out, feedback_out, lesson_out, user_brief
 from app.services import lesson_logic, notify, reports
 from app.services.notify import Message
@@ -218,10 +219,9 @@ def lesson_feedback_stats(db: Session, lesson: OpenLesson) -> dict:
         if vals or c.is_active:
             per.append({"id": c.id, "title": pick(c.title, c.title_en, c.title_kk), "average": round(mean(vals), 2) if vals else None,
                         "count": len(vals)})
-    overall = [f.average for f in submitted if f.average is not None]
     return {
         "criteria": per,
-        "overall": round(mean(overall), 2) if overall else None,
+        "overall": rounded(lesson_mean(submitted)),
         "submitted": len(submitted),
         "total": len(lesson.feedbacks),
         "pending": [user_brief(f.author) | {"status": f.status, "due_at": f.due_at} for f in lesson.feedbacks if f.status != FeedbackStatus.submitted.value],

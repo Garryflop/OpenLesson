@@ -17,6 +17,7 @@ from app.models import (
     OpenLesson,
     Trimester,
 )
+from app.scoring import lesson_mean, rounded
 from app.services.lesson_logic import STATUS_LABELS, status_label
 
 S = LessonStatus
@@ -74,8 +75,12 @@ def filtered_lessons(
     return list(db.scalars(stmt.order_by(OpenLesson.date)).unique().all())
 
 
+def _submitted(lesson: OpenLesson) -> list:
+    return [f for f in lesson.feedbacks if f.status == FeedbackStatus.submitted.value]
+
+
 def lesson_metrics(lesson: OpenLesson, now) -> dict:
-    submitted = [f for f in lesson.feedbacks if f.status == FeedbackStatus.submitted.value]
+    submitted = _submitted(lesson)
     deadline = lesson.materials_deadline
     deadline_passed = bool(deadline and (lesson.effective_deadline or deadline) <= now)
     on_time = lesson.has_all_materials and all(m.on_time for m in lesson.materials)
@@ -88,7 +93,7 @@ def lesson_metrics(lesson: OpenLesson, now) -> dict:
         "fb_expected": len(lesson.feedbacks),
         "fb_submitted": len(submitted),
         "fb_expired": sum(f.status == FeedbackStatus.expired.value for f in lesson.feedbacks),
-        "avg": _avg(f.average for f in submitted),
+        "avg": rounded(lesson_mean(submitted)),
     }
 
 
@@ -108,7 +113,8 @@ def _group(rows: list[tuple[OpenLesson, dict]]) -> dict:
         "feedback_expected": expected,
         "feedback_submitted": submitted,
         "feedback_rate": _rate(submitted, expected),
-        "avg_score": _avg(m["avg"] for _, m in rows),
+        # each lesson counts once; averaged from the exact lesson means, rounded once (app.scoring)
+        "avg_score": _avg(lesson_mean(_submitted(lesson)) for lesson, _ in rows),
     }
 
 
