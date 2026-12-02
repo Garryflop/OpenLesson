@@ -33,7 +33,7 @@ export default {
     home: "Главная",
     schedule: "Расписание",
     myLesson: "Мое открытое занятие",
-    myFeedback: "Мои отзывы",
+    myFeedback: "Отзывы",
     map: "Карта кампуса",
     management: "Управление",
     adminSchedule: "График и триместры",

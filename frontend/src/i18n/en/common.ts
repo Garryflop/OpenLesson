@@ -34,7 +34,7 @@ export default {
     home: "Home",
     schedule: "Schedule",
     myLesson: "My open lesson",
-    myFeedback: "My reviews",
+    myFeedback: "Reviews",
     map: "Campus map",
     management: "Management",
     adminSchedule: "Schedule & trimesters",

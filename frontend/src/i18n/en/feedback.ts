@@ -1,6 +1,22 @@
 import type ru from "../ru/feedback";
 
 export default {
+  // two tabs of the reviews page: reviews of my lessons and the forms I fill in about colleagues' lessons
+  tabs: {
+    label: "Review sections",
+    received: "Colleagues' reviews of me",
+    receivedShort: "About me",
+    written: "My reviews of lessons",
+    writtenShort: "My reviews",
+  },
+  receivedSubtitle: "Colleagues' reviews of your open lessons: scores, strengths and recommendations.",
+  receivedEmptyTitle: "No reviews of your lessons yet",
+  receivedEmptyText:
+    "They will appear here once the methodologist confirms the attendee list of your open lesson and your colleagues fill in the forms.",
+  reviewsOf: (submitted: number, total: number) => `Reviews: ${submitted} of ${total}`,
+  replied: "You replied",
+  replyAndPdf: "Reply and download PDF",
+
   // list of my feedback forms
   listSubtitle: "Feedback forms for the open lessons you attended. Each form must be filled in within 3 days.",
   status: {

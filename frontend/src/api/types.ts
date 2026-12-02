@@ -243,6 +243,12 @@ export interface Feedback {
   replies: Reply[];
 }
 
+/** GET /api/feedback/received: colleagues' submitted reviews of one of my lessons */
+export interface ReceivedFeedback {
+  lesson: Lesson;
+  items: Feedback[];
+}
+
 export interface FeedbackForm extends Feedback {
   lesson: Lesson;
   criteria: Criterion[];

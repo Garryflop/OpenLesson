@@ -1,5 +1,21 @@
 // Keep keys in sync with ../en/feedback.ts
 export default {
+  // two tabs of the reviews page: reviews of my lessons and the forms I fill in about colleagues' lessons
+  tabs: {
+    label: "Разделы отзывов",
+    received: "Отзывы коллег обо мне",
+    receivedShort: "Обо мне",
+    written: "Мои отзывы о занятиях",
+    writtenShort: "Мои отзывы",
+  },
+  receivedSubtitle: "Отзывы коллег о ваших открытых занятиях: оценки, сильные стороны и рекомендации.",
+  receivedEmptyTitle: "Отзывов о ваших занятиях пока нет",
+  receivedEmptyText:
+    "Они появятся здесь, когда методист подтвердит список посетителей вашего открытого занятия и коллеги заполнят формы.",
+  reviewsOf: (submitted: number, total: number) => `Отзывов: ${submitted} из ${total}`,
+  replied: "Вы ответили",
+  replyAndPdf: "Ответить и скачать PDF",
+
   // list of my feedback forms
   listSubtitle: "Формы обратной связи по открытым занятиям, которые вы посетили. Срок заполнения — 3 дня.",
   status: {

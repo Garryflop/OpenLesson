@@ -33,7 +33,7 @@ export default {
     home: "Басты бет",
     schedule: "Кесте",
     myLesson: "Менің ашық сабағым",
-    myFeedback: "Менің пікірлерім",
+    myFeedback: "Пікірлер",
     map: "Кампус картасы",
     management: "Басқару",
     adminSchedule: "Кесте және триместрлер",
