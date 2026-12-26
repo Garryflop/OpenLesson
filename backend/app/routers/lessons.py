@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, selectinload
 from app import clock
 from app.config import settings
 from app.db import get_db
-from app.deps import can_view_lesson_details, ensure, get_current_user, require_manager
+from app.deps import can_view_lesson_details, ensure, get_current_user, require_admin, require_manager
 from app.models import (
     AIAnalysis,
     Department,
@@ -126,7 +126,8 @@ def get_lesson(lesson_id: int, db: Session = Depends(get_db), user: User = Depen
 
 
 @router.post("", status_code=201)
-def create_lesson(data: LessonIn, db: Session = Depends(get_db), user: User = Depends(require_manager)):
+def create_lesson(data: LessonIn, db: Session = Depends(get_db), user: User = Depends(require_admin)):
+    """One lesson by hand. The methodologist loads the whole schedule from Excel (``/trimesters/{id}/import``)."""
     trimester = db.get(Trimester, data.trimester_id)
     teacher = db.get(User, data.teacher_id)
     if trimester is None or teacher is None:

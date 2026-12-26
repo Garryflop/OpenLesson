@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.deps import get_current_user, require_manager
+from app.deps import get_current_user, require_admin, require_manager
 from app.i18n import tr
 from app.models import AcademicYear, LessonStatus, Trimester, TrimesterStatus, User
 from app.schemas import TrimesterIn, YearIn
@@ -23,7 +23,7 @@ def list_years(db: Session = Depends(get_db), _: User = Depends(get_current_user
 
 
 @router.post("/years", status_code=201)
-def create_year(data: YearIn, db: Session = Depends(get_db), _: User = Depends(require_manager)):
+def create_year(data: YearIn, db: Session = Depends(get_db), _: User = Depends(require_admin)):
     name = data.name.replace("-", "–")
     if db.scalar(select(AcademicYear).where(AcademicYear.name == name)):
         raise HTTPException(409, tr("Такой учебный год уже существует", "This academic year already exists", "Мұндай оқу жылы бұрыннан бар"))
@@ -38,7 +38,7 @@ def create_year(data: YearIn, db: Session = Depends(get_db), _: User = Depends(r
 
 
 @router.put("/years/{year_id}")
-def update_year(year_id: int, data: YearIn, db: Session = Depends(get_db), _: User = Depends(require_manager)):
+def update_year(year_id: int, data: YearIn, db: Session = Depends(get_db), _: User = Depends(require_admin)):
     year = db.get(AcademicYear, year_id)
     if not year:
         raise HTTPException(404)
