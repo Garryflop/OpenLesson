@@ -3,7 +3,7 @@ import { ArrowRight, ChevronRight, Inbox, MessageSquareText } from "lucide-react
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { Feedback, Lesson, ReceivedFeedback } from "../api/types";
-import { useSystem } from "../auth";
+import { useAuth, useSystem } from "../auth";
 import { Stars } from "../components/sections";
 import { Avatar, Badge, Card, EmptyState, ErrorBox, PageHeader, RowsSkeleton, SectionTitle, Segmented, StatusBadge, usePageTitle } from "../components/ui";
 import { useI18n } from "../i18n";
@@ -163,17 +163,28 @@ export default function FeedbackListPage() {
   const { t } = useI18n();
   const fb = t.feedback;
   usePageTitle(t.common.nav.myFeedback);
+  const { isTeacher } = useAuth();
   const [params, setParams] = useSearchParams();
   const written = useQuery({ queryKey: ["feedback", "my"], queryFn: () => api.get<Item[]>("/api/feedback/my") });
-  const received = useQuery({ queryKey: ["feedback", "received"], queryFn: () => api.get<ReceivedFeedback[]>("/api/feedback/received") });
+  // only those who give lessons can receive reviews: the others see just the forms they fill in
+  const received = useQuery({
+    queryKey: ["feedback", "received"],
+    queryFn: () => api.get<ReceivedFeedback[]>("/api/feedback/received"),
+    enabled: isTeacher,
+  });
   const items = written.data ?? [];
   const entries = received.data ?? [];
   const openCount = items.filter(isOpen).length;
 
   // without ?tab: forms waiting to be filled in come first, then reviews of my lessons if there are any
   const asked = params.get("tab");
-  const tab: Tab =
-    asked === "received" || asked === "written" ? asked : openCount === 0 && entries.length > 0 ? "received" : "written";
+  const tab: Tab = !isTeacher
+    ? "written"
+    : asked === "received" || asked === "written"
+      ? asked
+      : openCount === 0 && entries.length > 0
+        ? "received"
+        : "written";
   const loading = written.isLoading || received.isLoading;
   const label = (full: string, short: string, count = 0) => (
     <>
@@ -186,16 +197,18 @@ export default function FeedbackListPage() {
   return (
     <div>
       <PageHeader title={t.common.nav.myFeedback} subtitle={tab === "received" ? fb.receivedSubtitle : fb.listSubtitle} />
-      <Segmented<Tab>
-        className="mb-5"
-        label={fb.tabs.label}
-        value={tab}
-        onChange={(v) => setParams({ tab: v }, { replace: true })}
-        options={[
-          { value: "received", label: label(fb.tabs.received, fb.tabs.receivedShort) },
-          { value: "written", label: label(fb.tabs.written, fb.tabs.writtenShort, openCount) },
-        ]}
-      />
+      {isTeacher && (
+        <Segmented<Tab>
+          className="mb-5"
+          label={fb.tabs.label}
+          value={tab}
+          onChange={(v) => setParams({ tab: v }, { replace: true })}
+          options={[
+            { value: "received", label: label(fb.tabs.received, fb.tabs.receivedShort) },
+            { value: "written", label: label(fb.tabs.written, fb.tabs.writtenShort, openCount) },
+          ]}
+        />
+      )}
       <ErrorBox error={tab === "received" ? received.error : written.error} />
       {loading ? (
         <Card className="overflow-hidden">
