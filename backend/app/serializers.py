@@ -239,7 +239,7 @@ def lesson_detail(lesson: OpenLesson, viewer: User, analyses: list[AIAnalysis]) 
             "is_past": lesson.end_dt <= now,
             "permissions": {
                 "manage": viewer.is_manager,
-                "upload": (is_teacher or viewer.is_manager)
+                "upload": (is_teacher or viewer.has_role(Role.admin))
                 and lesson.status in ("draft", "scheduled", "materials_ready", "violation"),
                 "view_details": details,
                 "is_teacher": is_teacher,

@@ -12,7 +12,7 @@ from app.config import settings
 from app.db import SessionLocal, get_db
 from app.deps import can_view_lesson_details, ensure, get_current_user, require_manager
 from app.i18n import tr
-from app.models import LessonMaterial, LessonStatus, MaterialKind, OpenLesson, User
+from app.models import LessonMaterial, LessonStatus, MaterialKind, OpenLesson, Role, User
 from app.serializers import analysis_out, material_out
 from app.services import ai, lesson_logic, notify, storage
 from app.services.notify import Message, lesson_fields
@@ -44,7 +44,7 @@ def upload_material(
     if lesson is None:
         raise HTTPException(404, tr("Занятие не найдено", "Lesson not found", "Сабақ табылмады"))
     ensure(
-        user.id == lesson.teacher_id or user.is_manager,
+        user.id == lesson.teacher_id or user.has_role(Role.admin),
         tr("Загружать материалы может только преподаватель занятия", "Only the lesson's teacher can upload materials",
            "Материалдарды тек сабақтың оқытушысы жүктей алады"),
     )
@@ -131,7 +131,7 @@ def delete_material(material_id: int, db: Session = Depends(get_db), user: User 
     if material is None:
         raise HTTPException(404)
     lesson = material.lesson
-    ensure(user.id == lesson.teacher_id or user.is_manager)
+    ensure(user.id == lesson.teacher_id or user.has_role(Role.admin))
     if lesson.status not in (LessonStatus.scheduled.value, LessonStatus.materials_ready.value, LessonStatus.draft.value):
         raise HTTPException(400, tr("После проверки материалы нельзя удалить — загрузите новую версию",
                                     "Materials cannot be deleted after the check — upload a new version",
