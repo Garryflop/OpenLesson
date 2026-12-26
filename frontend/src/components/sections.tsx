@@ -587,7 +587,7 @@ export function FeedbackSection({ lesson }: { lesson: LessonDetail }) {
         subtitle={t.subtitle(data.stats.submitted, data.stats.total, score(data.stats.overall))}
         action={
           <div className="flex gap-2">
-            {data.stats.submitted > 0 && (lesson.permissions.is_teacher || lesson.permissions.manage) && (
+            {data.stats.submitted > 0 && lesson.permissions.manage && (
               <Button size="sm" variant="secondary" loading={ai.isPending} icon={<Sparkles className="size-3.5" />} onClick={() => ai.mutate()}>
                 {t.aiAnalysis}
               </Button>
