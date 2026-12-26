@@ -1,4 +1,4 @@
-"""Business rules configurable by the administrator at runtime."""
+"""Business rules configurable at runtime: the methodologist sets the deadlines, the administrator sets everything."""
 
 from typing import Any
 
@@ -8,6 +8,15 @@ from app import clock
 from app.models import AppSetting
 
 ANNUL_POLICIES = ("auto", "admin_confirm", "grace")
+# auto: chosen by the lesson date, classic: brand colours without a season
+POSTER_THEMES = ("auto", "classic", "autumn", "winter", "new_year", "spring", "nauryz")
+
+# The methodologist owns the calendar of the open lessons; every other setting needs the administrator.
+METHODIST_KEYS = frozenset({
+    "pre_reminder_days", "reminder_days", "deadline_days", "deadline_time", "poster_days", "feedback_days",
+    "feedback_reminder_days", "ack_reminder_days", "poster_theme",
+})
+DAY_LISTS = ("feedback_reminder_days", "ack_reminder_days")
 
 DEFAULTS: dict[str, Any] = {
     # Модуль 2–3: напоминания и контроль сроков
@@ -23,7 +32,8 @@ DEFAULTS: dict[str, Any] = {
     "poster_accent_color": "#2E9DCA",
     "poster_logo": None,  # загруженный логотип в storage/branding (по умолчанию — официальный логотип AITU)
     "university_name": "Astana IT University",
-    "poster_language": "ru",  # ru | en
+    "poster_language": "ru",  # ru | kk | en
+    "poster_theme": "auto",  # one of POSTER_THEMES
     # Модуль 5–6: посещение и обратная связь
     # Основной способ (п. 7.1 ТЗ): методист вносит посетителей по явочному листу.
     # QR-регистрация (п. 7.2) — дополнительная функция, по умолчанию выключена.
@@ -32,9 +42,20 @@ DEFAULTS: dict[str, Any] = {
     "checkin_after_minutes": 120,
     "feedback_days": 3,
     "feedback_reminder_days": [1, 2],
+    "ack_reminder_days": [3, 7],  # days after the reviews were sent, until the teacher acknowledges them
     # Почта
     "mailing_enabled": True,
 }
+
+
+def is_day_list(value: Any) -> bool:
+    """One to five different whole days in ascending order, e.g. ``[3, 7]``."""
+    return (
+        isinstance(value, list)
+        and 1 <= len(value) <= 5
+        and all(type(d) is int and 1 <= d <= 60 for d in value)
+        and value == sorted(set(value))
+    )
 
 
 def get_all(db: Session) -> dict[str, Any]:
