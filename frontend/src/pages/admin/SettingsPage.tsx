@@ -12,15 +12,67 @@ import { fmtDateTime, localIso } from "../../lib/format";
 // titles and descriptions live in the i18n dictionary: t.admin.settings.policy.options[value]
 const POLICIES: AppSettings["annul_policy"][] = ["auto", "admin_confirm", "grace"];
 
-function NumberField({ label, value, onChange, hint, disabled }: { label: string; value: number; onChange: (v: number) => void; hint?: string; disabled?: boolean }) {
+/** The settings a methodist may change; the server rejects any other key from them. */
+const METHODIST_KEYS = [
+  "pre_reminder_days",
+  "reminder_days",
+  "deadline_days",
+  "deadline_time",
+  "poster_days",
+  "feedback_days",
+  "feedback_reminder_days",
+] as const satisfies readonly (keyof AppSettings)[];
+
+type SetSetting = <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => void;
+
+function NumberField({ label, value, onChange, hint }: { label: string; value: number; onChange: (v: number) => void; hint?: string }) {
   return (
     <Field label={label} hint={hint}>
-      <Input type="number" min={0} value={value} disabled={disabled} onChange={(e) => onChange(Math.max(0, Number(e.target.value)))} />
+      <Input type="number" min={0} value={value} onChange={(e) => onChange(Math.max(0, Number(e.target.value)))} />
     </Field>
   );
 }
 
-function CriteriaEditor({ readOnly }: { readOnly: boolean }) {
+const parseDays = (text: string) => [...new Set((text.match(/\d+/g) ?? []).map(Number))].sort((a, b) => a - b);
+
+/** A list of days such as «1, 2»: any separators are accepted, the text is tidied up when the field loses focus. */
+function DaysField({ label, value, onChange, hint }: { label: string; value: number[]; onChange: (v: number[]) => void; hint?: string }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <Field label={label} hint={hint}>
+      <Input
+        value={draft ?? value.join(", ")}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          onChange(parseDays(e.target.value));
+        }}
+        onBlur={() => setDraft(null)}
+      />
+    </Field>
+  );
+}
+
+function DeadlinesCard({ s, set }: { s: AppSettings; set: SetSetting }) {
+  const d = useI18n().t.admin.settings.deadlines;
+  return (
+    <Card>
+      <CardHeader icon={<Clock4 className="size-5" />} title={d.title} subtitle={d.subtitle} />
+      <div className="grid grid-cols-1 gap-4 px-5 pb-5 sm:grid-cols-2">
+        <NumberField label={d.preReminder} value={s.pre_reminder_days} onChange={(v) => set("pre_reminder_days", v)} hint={d.preReminderHint} />
+        <NumberField label={d.reminder} value={s.reminder_days} onChange={(v) => set("reminder_days", v)} hint={d.daysBefore} />
+        <NumberField label={d.deadline} value={s.deadline_days} onChange={(v) => set("deadline_days", v)} hint={d.daysBefore} />
+        <Field label={d.deadlineTime}>
+          <Input type="time" value={s.deadline_time} onChange={(e) => set("deadline_time", e.target.value)} />
+        </Field>
+        <NumberField label={d.poster} value={s.poster_days} onChange={(v) => set("poster_days", v)} hint={d.daysBefore} />
+        <NumberField label={d.feedback} value={s.feedback_days} onChange={(v) => set("feedback_days", v)} hint={d.feedbackHint} />
+        <DaysField label={d.feedbackReminder} value={s.feedback_reminder_days} onChange={(v) => set("feedback_reminder_days", v)} hint={d.feedbackReminderHint} />
+      </div>
+    </Card>
+  );
+}
+
+function CriteriaEditor() {
   const { t } = useI18n();
   const s = t.admin.settings.criteria;
   const qc = useQueryClient();
@@ -66,30 +118,26 @@ function CriteriaEditor({ readOnly }: { readOnly: boolean }) {
                 {(c.description_ru ?? c.description) && <> · {c.description_ru ?? c.description}</>}
               </div>
             </div>
-            {!readOnly && (
-              <label className="flex items-center gap-2 text-xs text-gray-600">
-                <input type="checkbox" className="accent-gray-900" checked={c.is_active} onChange={(e) => save.mutate({ id: c.id, ...raw(c), is_active: e.target.checked })} />
-                {s.active}
-              </label>
-            )}
+            <label className="flex items-center gap-2 text-xs text-gray-600">
+              <input type="checkbox" className="accent-gray-900" checked={c.is_active} onChange={(e) => save.mutate({ id: c.id, ...raw(c), is_active: e.target.checked })} />
+              {s.active}
+            </label>
           </div>
         ))}
       </div>
-      {!readOnly && (
-        <div className="flex flex-col gap-2 border-t border-gray-100 px-5 py-3 sm:flex-row">
-          <Input placeholder={s.newPlaceholder} value={title} onChange={(e) => setTitle(e.target.value)} lang="ru" aria-label={s.newPlaceholder} />
-          <Input placeholder={s.newPlaceholderEn} value={titleEn} onChange={(e) => setTitleEn(e.target.value)} lang="en" aria-label={s.newPlaceholderEn} />
-          <Input placeholder={s.newPlaceholderKk} value={titleKk} onChange={(e) => setTitleKk(e.target.value)} lang="kk" aria-label={s.newPlaceholderKk} />
-          <Button
-            variant="secondary"
-            icon={<Plus className="size-4" />}
-            disabled={title.trim().length < 3}
-            onClick={() => save.mutate({ title, title_en: titleEn.trim() || null, title_kk: titleKk.trim() || null, is_active: true })}
-          >
-            {t.common.actions.add}
-          </Button>
-        </div>
-      )}
+      <div className="flex flex-col gap-2 border-t border-gray-100 px-5 py-3 sm:flex-row">
+        <Input placeholder={s.newPlaceholder} value={title} onChange={(e) => setTitle(e.target.value)} lang="ru" aria-label={s.newPlaceholder} />
+        <Input placeholder={s.newPlaceholderEn} value={titleEn} onChange={(e) => setTitleEn(e.target.value)} lang="en" aria-label={s.newPlaceholderEn} />
+        <Input placeholder={s.newPlaceholderKk} value={titleKk} onChange={(e) => setTitleKk(e.target.value)} lang="kk" aria-label={s.newPlaceholderKk} />
+        <Button
+          variant="secondary"
+          icon={<Plus className="size-4" />}
+          disabled={title.trim().length < 3}
+          onClick={() => save.mutate({ title, title_en: titleEn.trim() || null, title_kk: titleKk.trim() || null, is_active: true })}
+        >
+          {t.common.actions.add}
+        </Button>
+      </div>
     </Card>
   );
 }
@@ -162,8 +210,7 @@ export default function SettingsPage() {
   const confirm = useConfirm();
   const qc = useQueryClient();
   const toast = useToast();
-  const { has } = useAuth();
-  const readOnly = !has("admin");
+  const { isAdmin } = useAuth();
   const settings = useQuery({ queryKey: ["settings"], queryFn: () => api.get<AppSettings>("/api/settings") });
   const system = useQuery({ queryKey: ["system"], queryFn: () => api.get<SystemInfo>("/api/system") });
   const [s, setS] = useState<AppSettings | null>(null);
@@ -173,7 +220,7 @@ export default function SettingsPage() {
   }, [settings.data]);
 
   const save = useMutation({
-    mutationFn: () => api.put<AppSettings>("/api/settings", s),
+    mutationFn: () => api.put<AppSettings>("/api/settings", isAdmin ? s : Object.fromEntries(METHODIST_KEYS.map((k) => [k, s?.[k]]))),
     onSuccess: () => {
       toast(st.savedToast);
       void qc.invalidateQueries({ queryKey: ["settings"] });
@@ -194,38 +241,30 @@ export default function SettingsPage() {
   });
 
   if (!s || !system.data) return <StatsSkeleton count={4} />;
-  const set = <K extends keyof AppSettings>(k: K, v: AppSettings[K]) => setS((p) => (p ? { ...p, [k]: v } : p));
+  const set: SetSetting = (k, v) => setS((p) => (p ? { ...p, [k]: v } : p));
   const sys = system.data;
+
+  const saveButton = (
+    <Button icon={<Save className="size-4" />} loading={save.isPending} onClick={() => save.mutate()}>
+      {t.common.actions.save}
+    </Button>
+  );
+
+  // the methodist owns the calendar of the lessons, the rest of the platform is set up by the administrator
+  if (!isAdmin)
+    return (
+      <div className="space-y-5">
+        <PageHeader title={st.title} subtitle={st.subtitleMethodist} actions={saveButton} />
+        <DeadlinesCard s={s} set={set} />
+      </div>
+    );
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title={st.title}
-        subtitle={st.subtitle}
-        actions={
-          !readOnly && (
-            <Button icon={<Save className="size-4" />} loading={save.isPending} onClick={() => save.mutate()}>
-              {t.common.actions.save}
-            </Button>
-          )
-        }
-      />
-      {readOnly && <p className="rounded-xl bg-gray-100 px-4 py-2.5 text-sm text-gray-600">{st.readOnly}</p>}
+      <PageHeader title={st.title} subtitle={st.subtitle} actions={saveButton} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader icon={<Clock4 className="size-5" />} title={st.deadlines.title} subtitle={st.deadlines.subtitle} />
-          <div className="grid grid-cols-1 gap-4 px-5 pb-5 sm:grid-cols-2">
-            <NumberField label={st.deadlines.preReminder} value={s.pre_reminder_days} onChange={(v) => set("pre_reminder_days", v)} disabled={readOnly} hint={st.deadlines.preReminderHint} />
-            <NumberField label={st.deadlines.reminder} value={s.reminder_days} onChange={(v) => set("reminder_days", v)} disabled={readOnly} hint={st.deadlines.daysBefore} />
-            <NumberField label={st.deadlines.deadline} value={s.deadline_days} onChange={(v) => set("deadline_days", v)} disabled={readOnly} hint={st.deadlines.daysBefore} />
-            <Field label={st.deadlines.deadlineTime}>
-              <Input type="time" value={s.deadline_time} disabled={readOnly} onChange={(e) => set("deadline_time", e.target.value)} />
-            </Field>
-            <NumberField label={st.deadlines.poster} value={s.poster_days} onChange={(v) => set("poster_days", v)} disabled={readOnly} hint={st.deadlines.daysBefore} />
-            <NumberField label={st.deadlines.feedback} value={s.feedback_days} onChange={(v) => set("feedback_days", v)} disabled={readOnly} hint={st.deadlines.feedbackHint} />
-          </div>
-        </Card>
+        <DeadlinesCard s={s} set={set} />
 
         <Card>
           <CardHeader icon={<ShieldCheck className="size-5" />} title={st.policy.title} subtitle={st.policy.subtitle} />
@@ -236,16 +275,15 @@ export default function SettingsPage() {
                 className={clsx(
                   "flex cursor-pointer gap-3 rounded-2xl border p-4 transition",
                   s.annul_policy === p.value ? "border-gray-900 bg-gray-50" : "border-gray-200 hover:border-gray-300",
-                  readOnly && "cursor-default",
                 )}
               >
-                <input type="radio" name="policy" className="mt-1 size-4 accent-gray-900" checked={s.annul_policy === p.value} disabled={readOnly} onChange={() => set("annul_policy", p.value)} />
+                <input type="radio" name="policy" className="mt-1 size-4 accent-gray-900" checked={s.annul_policy === p.value} onChange={() => set("annul_policy", p.value)} />
                 <div>
                   <div className="font-medium">{p.title}</div>
                   <div className="mt-0.5 text-sm text-gray-500">{p.text}</div>
                   {p.value === "grace" && s.annul_policy === "grace" && (
                     <div className="mt-3 max-w-[200px]">
-                      <NumberField label={st.policy.graceHours} value={s.grace_hours} onChange={(v) => set("grace_hours", v)} disabled={readOnly} />
+                      <NumberField label={st.policy.graceHours} value={s.grace_hours} onChange={(v) => set("grace_hours", v)} />
                     </div>
                   )}
                 </div>
@@ -265,12 +303,12 @@ export default function SettingsPage() {
                 <span className="font-medium">{st.attendance.qr}</span>
                 <span className="block text-xs text-gray-500">{st.attendance.qrHint}</span>
               </span>
-              <input type="checkbox" className="mt-1 size-4 accent-gray-900" checked={s.qr_checkin_enabled} disabled={readOnly} onChange={(e) => set("qr_checkin_enabled", e.target.checked)} />
+              <input type="checkbox" className="mt-1 size-4 accent-gray-900" checked={s.qr_checkin_enabled} onChange={(e) => set("qr_checkin_enabled", e.target.checked)} />
             </label>
             {s.qr_checkin_enabled && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <NumberField label={st.attendance.opens} value={s.checkin_before_minutes} onChange={(v) => set("checkin_before_minutes", v)} disabled={readOnly} hint={st.attendance.opensHint} />
-                <NumberField label={st.attendance.closes} value={s.checkin_after_minutes} onChange={(v) => set("checkin_after_minutes", v)} disabled={readOnly} hint={st.attendance.closesHint} />
+                <NumberField label={st.attendance.opens} value={s.checkin_before_minutes} onChange={(v) => set("checkin_before_minutes", v)} hint={st.attendance.opensHint} />
+                <NumberField label={st.attendance.closes} value={s.checkin_after_minutes} onChange={(v) => set("checkin_after_minutes", v)} hint={st.attendance.closesHint} />
               </div>
             )}
           </div>
@@ -288,10 +326,10 @@ export default function SettingsPage() {
               </div>
             </div>
             <Field label={st.poster.university}>
-              <Input value={s.university_name} disabled={readOnly} onChange={(e) => set("university_name", e.target.value)} />
+              <Input value={s.university_name} onChange={(e) => set("university_name", e.target.value)} />
             </Field>
             <Field label={st.poster.language}>
-              <Select value={s.poster_language} disabled={readOnly} onChange={(e) => set("poster_language", e.target.value as AppSettings["poster_language"])}>
+              <Select value={s.poster_language} onChange={(e) => set("poster_language", e.target.value as AppSettings["poster_language"])}>
                 <option value="kk">{t.common.lang.kk}</option>
                 <option value="ru">{t.common.lang.ru}</option>
                 <option value="en">{t.common.lang.en}</option>
@@ -300,40 +338,38 @@ export default function SettingsPage() {
             <div className="grid grid-cols-2 gap-3">
               <Field label={st.poster.primary}>
                 <div className="flex items-center gap-2">
-                  <input type="color" value={s.poster_primary_color} disabled={readOnly} onChange={(e) => set("poster_primary_color", e.target.value)} className="h-10 w-12 rounded-lg border border-gray-200" />
-                  <Input value={s.poster_primary_color} disabled={readOnly} onChange={(e) => set("poster_primary_color", e.target.value)} />
+                  <input type="color" value={s.poster_primary_color} onChange={(e) => set("poster_primary_color", e.target.value)} className="h-10 w-12 rounded-lg border border-gray-200" />
+                  <Input value={s.poster_primary_color} onChange={(e) => set("poster_primary_color", e.target.value)} />
                 </div>
               </Field>
               <Field label={st.poster.accent}>
                 <div className="flex items-center gap-2">
-                  <input type="color" value={s.poster_accent_color} disabled={readOnly} onChange={(e) => set("poster_accent_color", e.target.value)} className="h-10 w-12 rounded-lg border border-gray-200" />
-                  <Input value={s.poster_accent_color} disabled={readOnly} onChange={(e) => set("poster_accent_color", e.target.value)} />
+                  <input type="color" value={s.poster_accent_color} onChange={(e) => set("poster_accent_color", e.target.value)} className="h-10 w-12 rounded-lg border border-gray-200" />
+                  <Input value={s.poster_accent_color} onChange={(e) => set("poster_accent_color", e.target.value)} />
                 </div>
               </Field>
             </div>
-            {!readOnly && (
-              <div className="flex flex-wrap gap-2">
-                <input
-                  ref={logoRef}
-                  type="file"
-                  accept=".png,.jpg,.jpeg"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) logo.mutate(f);
-                    e.target.value = "";
-                  }}
-                />
-                <Button size="sm" variant="secondary" icon={<Upload className="size-3.5" />} loading={logo.isPending} onClick={() => logoRef.current?.click()}>
-                  {st.poster.uploadLogo}
+            <div className="flex flex-wrap gap-2">
+              <input
+                ref={logoRef}
+                type="file"
+                accept=".png,.jpg,.jpeg"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) logo.mutate(f);
+                  e.target.value = "";
+                }}
+              />
+              <Button size="sm" variant="secondary" icon={<Upload className="size-3.5" />} loading={logo.isPending} onClick={() => logoRef.current?.click()}>
+                {st.poster.uploadLogo}
+              </Button>
+              {s.poster_logo && (
+                <Button size="sm" variant="ghost" onClick={async () => (await confirm({ title: st.poster.resetTitle, text: st.poster.resetText, confirmLabel: st.poster.resetConfirm })) && resetLogo.mutate()}>
+                  {st.poster.resetButton}
                 </Button>
-                {s.poster_logo && (
-                  <Button size="sm" variant="ghost" onClick={async () => (await confirm({ title: st.poster.resetTitle, text: st.poster.resetText, confirmLabel: st.poster.resetConfirm })) && resetLogo.mutate()}>
-                    {st.poster.resetButton}
-                  </Button>
-                )}
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </Card>
 
@@ -362,16 +398,16 @@ export default function SettingsPage() {
             </div>
             <label className="flex items-center justify-between gap-2 border-t border-gray-100 pt-3">
               <span>{st.integrations.mailingEnabled}</span>
-              <input type="checkbox" className="size-4 accent-gray-900" checked={s.mailing_enabled} disabled={readOnly} onChange={(e) => set("mailing_enabled", e.target.checked)} />
+              <input type="checkbox" className="size-4 accent-gray-900" checked={s.mailing_enabled} onChange={(e) => set("mailing_enabled", e.target.checked)} />
             </label>
             <div className="text-xs text-gray-500">{st.integrations.footer(sys.timezone, sys.scheduler_enabled)}</div>
           </div>
         </Card>
 
         <div className="lg:col-span-2">
-          <CriteriaEditor readOnly={readOnly} />
+          <CriteriaEditor />
         </div>
-        {!readOnly && sys.environment !== "production" && (
+        {sys.environment !== "production" && (
           <div className="lg:col-span-2">
             <DemoClock system={sys} />
           </div>

@@ -21,6 +21,7 @@ export default {
     approveSchedule: "Approve schedule",
     emptyTitle: "The schedule has no lessons",
     emptyText: "Download the template, fill in the 11 required fields and upload the file — or add lessons manually.",
+    emptyTextMethodist: "Download the template, fill in the 11 required fields and upload the file. An administrator can add a single lesson by hand.",
     cols: {
       date: "Date",
       time: "Time",
@@ -195,7 +196,7 @@ export default {
     subtitle: "Automatic cycle deadlines, annulment policy, poster branding and feedback criteria",
     savedToast: "Settings saved",
     logoUploaded: "Logo uploaded",
-    readOnly: "Only an administrator can change the settings.",
+    subtitleMethodist: "Deadlines and reminders for open lessons. The administrator changes the other settings.",
     deadlines: {
       title: "Deadlines and reminders",
       subtitle: "All values are in calendar days before / after the lesson",
@@ -207,7 +208,9 @@ export default {
       deadlineTime: "Deadline time",
       poster: "Poster and mailing",
       feedback: "Feedback form deadline",
-      feedbackHint: "days after the lesson (reminders after 1 and 2 days)",
+      feedbackHint: "days after the lesson",
+      feedbackReminder: "Remind about feedback after",
+      feedbackReminderHint: "days after the form is sent, separated by commas",
     },
     policy: {
       title: "Missed upload deadline",

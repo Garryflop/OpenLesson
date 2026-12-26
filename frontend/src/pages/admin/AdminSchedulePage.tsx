@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, download } from "../../api/client";
 import type { AcademicYear, Lesson, Trimester } from "../../api/types";
-import { useSystem } from "../../auth";
+import { useAuth, useSystem } from "../../auth";
 import LessonFormModal from "../../components/LessonFormModal";
 import { Badge, Button, Card, CardListSkeleton, EmptyState, ErrorBox, Field, Input, Modal, PageHeader, RowsSkeleton, Select, StatusBadge, useConfirm, usePageTitle, useToast } from "../../components/ui";
 import { useI18n } from "../../i18n";
@@ -99,6 +99,7 @@ export default function AdminSchedulePage() {
   const qc = useQueryClient();
   const toast = useToast();
   const { now } = useSystem();
+  const { isAdmin } = useAuth();
   const years = useYears();
   const [yearId, setYearId] = useState<number>();
   const [trimesterId, setTrimesterId] = useState<number>();
@@ -170,9 +171,11 @@ export default function AdminSchedulePage() {
                 </option>
               ))}
             </Select>
-            <Button variant="secondary" icon={<Plus className="size-4" />} onClick={() => setYearModal(true)}>
-              {s.year}
-            </Button>
+            {isAdmin && (
+              <Button variant="secondary" icon={<Plus className="size-4" />} onClick={() => setYearModal(true)}>
+                {s.year}
+              </Button>
+            )}
           </>
         }
       />
@@ -218,9 +221,11 @@ export default function AdminSchedulePage() {
                   </Button>
                 </>
               )}
-              <Button variant="secondary" size="sm" icon={<Plus className="size-4" />} onClick={() => setLessonModal(true)}>
-                {s.addLesson}
-              </Button>
+              {isAdmin && (
+                <Button variant="secondary" size="sm" icon={<Plus className="size-4" />} onClick={() => setLessonModal(true)}>
+                  {s.addLesson}
+                </Button>
+              )}
               {isDraft && (
                 <Button size="sm" icon={<CheckCircle2 className="size-4" />} disabled={!lessons.data?.length} onClick={() => setApproveModal(true)}>
                   {s.approveSchedule}
@@ -235,7 +240,7 @@ export default function AdminSchedulePage() {
             <EmptyState
               icon={<FileSpreadsheet className="size-6" />}
               title={s.emptyTitle}
-              text={s.emptyText}
+              text={isAdmin ? s.emptyText : s.emptyTextMethodist}
             />
           ) : (
             <div className="overflow-x-auto">
@@ -297,8 +302,8 @@ export default function AdminSchedulePage() {
         </Card>
       )}
 
-      <YearModal open={yearModal} onClose={() => setYearModal(false)} />
-      {trimester && <LessonFormModal open={lessonModal} onClose={() => setLessonModal(false)} trimester={trimester} />}
+      {isAdmin && <YearModal open={yearModal} onClose={() => setYearModal(false)} />}
+      {isAdmin && trimester && <LessonFormModal open={lessonModal} onClose={() => setLessonModal(false)} trimester={trimester} />}
       <Modal
         open={approveModal}
         onClose={() => setApproveModal(false)}

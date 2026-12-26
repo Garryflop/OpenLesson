@@ -3,7 +3,7 @@ import { AlertTriangle, MessageSquareWarning, PlayCircle, Upload, Users } from "
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
 import type { Lesson, UserBrief } from "../../api/types";
-import { useSystem } from "../../auth";
+import { useAuth, useSystem } from "../../auth";
 import { Badge, Button, Card, CardHeader, CardListSkeleton, EmptyState, PageHeader, RowsSkeleton, usePageTitle, useToast } from "../../components/ui";
 import { useI18n } from "../../i18n";
 import { fmtDate, fmtDateTime, parseDate, relative } from "../../lib/format";
@@ -44,6 +44,7 @@ export default function ControlPage() {
   const qc = useQueryClient();
   const toast = useToast();
   const { now } = useSystem();
+  const { isAdmin } = useAuth();
   const lessons = useQuery({
     queryKey: ["lessons", "control"],
     queryFn: () => api.get<Lesson[]>("/api/lessons", { status: ["scheduled", "materials_ready", "violation", "completed"] }),
@@ -77,9 +78,11 @@ export default function ControlPage() {
         title={s.title}
         subtitle={s.subtitle}
         actions={
-          <Button icon={<PlayCircle className="size-4" />} loading={run.isPending} onClick={() => run.mutate()}>
-            {s.run}
-          </Button>
+          isAdmin && (
+            <Button icon={<PlayCircle className="size-4" />} loading={run.isPending} onClick={() => run.mutate()}>
+              {s.run}
+            </Button>
+          )
         }
       />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
