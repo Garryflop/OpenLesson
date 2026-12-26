@@ -10,7 +10,7 @@ from app.config import settings
 from app.db import get_db
 from app.deps import get_current_user, require_admin, require_manager
 from app.i18n import LANGS, tr
-from app.models import EmailMessage, Location, User
+from app.models import EmailMessage, Location, Role, User
 from app.schemas import ClockIn, LocationUpdate
 from app.serializers import location_out
 from app.services import ai, app_settings, automation, notify, storage
@@ -40,11 +40,22 @@ def get_settings(db: Session = Depends(get_db), _: User = Depends(require_manage
 
 
 @router.put("/settings")
-def put_settings(data: dict, db: Session = Depends(get_db), _: User = Depends(require_admin)):
+def put_settings(data: dict, db: Session = Depends(get_db), user: User = Depends(require_manager)):
+    if not user.has_role(Role.admin) and not app_settings.METHODIST_KEYS.issuperset(data):
+        raise HTTPException(403, tr("Методист может менять только сроки, напоминания и тему постера",
+                                    "The methodologist can change only the deadlines, the reminders and the poster theme",
+                                    "Әдіскер тек мерзімдерді, еске салуларды және постер тақырыбын өзгерте алады"))
     if "annul_policy" in data and data["annul_policy"] not in app_settings.ANNUL_POLICIES:
         raise HTTPException(400, tr("Неизвестная политика аннулирования", "Unknown annulment policy", "Күшін жою саясаты белгісіз"))
     if "poster_language" in data and data["poster_language"] not in LANGS:
         raise HTTPException(400, tr("Язык постера: ru, kk или en", "Poster language: ru, kk or en", "Постер тілі: ru, kk немесе en"))
+    if "poster_theme" in data and data["poster_theme"] not in app_settings.POSTER_THEMES:
+        raise HTTPException(400, tr("Неизвестная тема постера", "Unknown poster theme", "Постер тақырыбы белгісіз"))
+    for key in app_settings.DAY_LISTS:
+        if key in data and not app_settings.is_day_list(data[key]):
+            raise HTTPException(400, tr("Дни напоминаний укажите по возрастанию, например 3, 7",
+                                        "Enter the reminder days in ascending order, for example 3, 7",
+                                        "Еске салу күндерін өсу ретімен көрсетіңіз, мысалы 3, 7"))
     for key in ("pre_reminder_days", "reminder_days", "deadline_days", "poster_days", "feedback_days", "grace_hours"):
         if key in data and (not isinstance(data[key], int) or data[key] < 0):
             raise HTTPException(400, tr(f"Некорректное значение {key}", f"Invalid value of {key}", f"{key} мәні қате"))
@@ -91,7 +102,7 @@ def set_clock(data: ClockIn, db: Session = Depends(get_db), _: User = Depends(re
 
 
 @router.post("/automation/run")
-def run_automation(db: Session = Depends(get_db), _: User = Depends(require_manager)):
+def run_automation(db: Session = Depends(get_db), _: User = Depends(require_admin)):
     return automation.run_cycle(db)
 
 
@@ -126,7 +137,7 @@ def list_emails(
     limit: int = 100,
     offset: int = 0,
     db: Session = Depends(get_db),
-    _: User = Depends(require_manager),
+    _: User = Depends(require_admin),
 ):
     stmt = select(EmailMessage)
     if status:
@@ -143,7 +154,7 @@ def list_emails(
 
 
 @router.get("/emails/{email_id}", response_class=HTMLResponse)
-def email_preview(email_id: int, db: Session = Depends(get_db), _: User = Depends(require_manager)):
+def email_preview(email_id: int, db: Session = Depends(get_db), _: User = Depends(require_admin)):
     m = db.get(EmailMessage, email_id)
     if m is None:
         raise HTTPException(404)
@@ -151,7 +162,7 @@ def email_preview(email_id: int, db: Session = Depends(get_db), _: User = Depend
 
 
 @router.post("/emails/{email_id}/retry")
-def retry_email(email_id: int, db: Session = Depends(get_db), _: User = Depends(require_manager)):
+def retry_email(email_id: int, db: Session = Depends(get_db), _: User = Depends(require_admin)):
     m = db.get(EmailMessage, email_id)
     if m is None:
         raise HTTPException(404)
@@ -162,7 +173,7 @@ def retry_email(email_id: int, db: Session = Depends(get_db), _: User = Depends(
 
 
 @router.post("/emails/process")
-def process_emails(db: Session = Depends(get_db), _: User = Depends(require_manager)):
+def process_emails(db: Session = Depends(get_db), _: User = Depends(require_admin)):
     return notify.process_outbox(db)
 
 
