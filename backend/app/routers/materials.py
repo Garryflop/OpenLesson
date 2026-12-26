@@ -11,7 +11,7 @@ from app import clock
 from app.config import settings
 from app.db import SessionLocal, get_db
 from app.deps import can_view_lesson_details, ensure, get_current_user, require_manager
-from app.i18n import tr
+from app.i18n import get_lang, tr
 from app.models import LessonMaterial, LessonStatus, MaterialKind, OpenLesson, Role, User
 from app.serializers import analysis_out, material_out
 from app.services import ai, lesson_logic, notify, storage
@@ -171,12 +171,11 @@ def run_plan_analysis(lesson_id: int, db: Session = Depends(get_db), user: User 
 
 
 @router.post("/lessons/{lesson_id}/ai/feedback")
-def run_feedback_summary(lesson_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+def run_feedback_summary(lesson_id: int, db: Session = Depends(get_db), _: User = Depends(require_manager)):
     lesson = db.get(OpenLesson, lesson_id)
     if lesson is None:
         raise HTTPException(404)
-    ensure(user.id == lesson.teacher_id or user.is_manager)
-    result = ai.summarize_feedback(db, lesson)
+    result = ai.summarize_feedback(db, lesson, lang=get_lang())
     if result is None:
         raise HTTPException(400, tr("Пока нет отправленных отзывов", "No reviews have been submitted yet", "Әзірге жіберілген пікір жоқ"))
     return analysis_out(result)

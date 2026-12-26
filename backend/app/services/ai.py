@@ -7,8 +7,9 @@ the platform keeps working offline. Every AI result is a
 recommendation only — official lesson data is never changed by the model.
 
 Language: results are stored once in the database, so they are generated in the language
-of their reader — the plan analysis and the feedback summary in the lesson teacher's
-language (``User.language``), the poster invitation in the poster language setting.
+of their reader — the plan analysis in the lesson teacher's language (``User.language``),
+the feedback summary in the methodologist's language (the teacher does not see it), the
+poster invitation in the poster language setting.
 """
 
 import json
@@ -25,7 +26,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.i18n import pick, tr, use_lang
-from app.models import AIAnalysis, Feedback, FeedbackCriterion, FeedbackStatus, MaterialKind, OpenLesson
+from app.models import AIAnalysis, Feedback, FeedbackCriterion, FeedbackStatus, MaterialKind, OpenLesson, Role, User
 from app.scoring import lesson_mean, rounded
 from app.services import app_settings
 from app.services.analytics import department_name
@@ -429,9 +430,14 @@ def _local_feedback(submitted: list[Feedback], averages: list[tuple[str, float]]
     }
 
 
-def summarize_feedback(db: Session, lesson: OpenLesson) -> AIAnalysis | None:
-    # the summary is stored once and read by the teacher → generate it in the teacher's language
-    with use_lang(lesson.teacher.language or "ru"):
+def _methodist_language(db: Session) -> str:
+    users = db.scalars(select(User).where(User.is_active.is_(True)).order_by(User.id)).all()
+    return next((u.language for u in users if u.language and u.has_role(Role.methodist)), "ru")
+
+
+def summarize_feedback(db: Session, lesson: OpenLesson, lang: str | None = None) -> AIAnalysis | None:
+    """The summary is stored once and read by the methodologist: ``lang`` is the language of who asked for it."""
+    with use_lang(lang or _methodist_language(db)):
         submitted, averages = _feedback_stats(db, lesson)
         if not submitted:
             return None
