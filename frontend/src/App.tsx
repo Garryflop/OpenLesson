@@ -59,7 +59,7 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="schedule" element={<SchedulePage />} />
           <Route path="lessons/:id" element={<LessonPage />} />
-          <Route path="my-lessons" element={<MyLessonsPage />} />
+          <Route path="my-lessons" element={<RequireRole roles={["teacher"]}><MyLessonsPage /></RequireRole>} />
           <Route path="feedback" element={<FeedbackListPage />} />
           <Route path="feedback/:id" element={<FeedbackFormPage />} />
           <Route path="checkin/:token" element={<CheckinPage />} />
@@ -69,7 +69,7 @@ export default function App() {
           <Route path="admin/schedule" element={<RequireRole roles={MANAGERS}><AdminSchedulePage /></RequireRole>} />
           <Route path="admin/control" element={<RequireRole roles={MANAGERS}><ControlPage /></RequireRole>} />
           <Route path="admin/users" element={<RequireRole roles={["admin"]}><UsersPage /></RequireRole>} />
-          <Route path="admin/emails" element={<RequireRole roles={MANAGERS}><EmailsPage /></RequireRole>} />
+          <Route path="admin/emails" element={<RequireRole roles={["admin"]}><EmailsPage /></RequireRole>} />
           <Route path="admin/settings" element={<RequireRole roles={MANAGERS}><SettingsPage /></RequireRole>} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

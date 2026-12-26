@@ -10,6 +10,9 @@ interface AuthState {
   loading: boolean;
   has: (...roles: Role[]) => boolean;
   isManager: boolean;
+  isAdmin: boolean;
+  /** Gives open lessons of their own: sees «My open lesson» and the reviews received. */
+  isTeacher: boolean;
   canAnalytics: boolean;
   logout: () => Promise<void>;
   refresh: () => void;
@@ -58,6 +61,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading: isLoading,
     has,
     isManager: has("admin", "methodist"),
+    isAdmin: has("admin"),
+    isTeacher: has("teacher"),
     canAnalytics: has("admin", "methodist", "dean", "leadership"),
     logout: async () => {
       // the session is dropped locally even if the server is unreachable

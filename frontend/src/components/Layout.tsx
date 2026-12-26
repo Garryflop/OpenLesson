@@ -191,17 +191,18 @@ interface Tab {
 
 /** Mobile bottom tab bar: four role-specific sections + «More» (all sections in a bottom sheet). */
 function BottomNav({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean }) {
-  const { isManager, canAnalytics } = useAuth();
+  const { isManager, isTeacher, canAnalytics } = useAuth();
   const c = useI18n().t.common;
   const { pathname } = useLocation();
   const T = c.tabs;
   const home: Tab = { to: "/", label: T.home, icon: <LayoutDashboard />, end: true };
   const schedule: Tab = { to: "/schedule", label: T.schedule, icon: <CalendarDays /> };
+  const map: Tab = { to: "/map", label: T.map, icon: <Map /> };
   const tabs: Tab[] = isManager
     ? [home, schedule, { to: "/admin/control", label: T.control, icon: <Clock3 /> }, { to: "/analytics", label: T.analytics, icon: <BarChart3 /> }]
     : canAnalytics
-      ? [home, schedule, { to: "/analytics", label: T.analytics, icon: <BarChart3 /> }, { to: "/map", label: T.map, icon: <Map /> }]
-      : [home, schedule, { to: "/my-lessons", label: T.myLesson, icon: <Upload /> }, { to: "/feedback", label: T.reviews, icon: <MessageSquareText /> }];
+      ? [home, schedule, { to: "/analytics", label: T.analytics, icon: <BarChart3 /> }, map]
+      : [home, schedule, isTeacher ? { to: "/my-lessons", label: T.myLesson, icon: <Upload /> } : map, { to: "/feedback", label: T.reviews, icon: <MessageSquareText /> }];
   const onTab = tabs.some((t) => (t.end ? pathname === t.to : pathname === t.to || pathname.startsWith(`${t.to}/`)));
   const item = (active: boolean) =>
     clsx(
@@ -244,7 +245,7 @@ function BottomNav({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean
 }
 
 export default function Layout() {
-  const { user, has, isManager, canAnalytics, logout } = useAuth();
+  const { user, isAdmin, isManager, isTeacher, canAnalytics, logout } = useAuth();
   const c = useI18n().t.common;
   const { system, now } = useSystem();
   const [open, setOpen] = useState(false);
@@ -282,7 +283,7 @@ export default function Layout() {
           items={[
             { to: "/", label: c.nav.home, icon: <LayoutDashboard />, end: true },
             { to: "/schedule", label: c.nav.schedule, icon: <CalendarDays /> },
-            { to: "/my-lessons", label: c.nav.myLesson, icon: <Upload /> },
+            { to: "/my-lessons", label: c.nav.myLesson, icon: <Upload />, show: isTeacher },
             { to: "/feedback", label: c.nav.myFeedback, icon: <MessageSquareText /> },
             { to: "/map", label: c.nav.map, icon: <Map /> },
           ]}
@@ -294,8 +295,8 @@ export default function Layout() {
             { to: "/admin/schedule", label: c.nav.adminSchedule, icon: <ClipboardList />, show: isManager },
             { to: "/admin/control", label: c.nav.control, icon: <Clock3 />, show: isManager },
             { to: "/analytics", label: c.nav.analytics, icon: <BarChart3 />, show: canAnalytics },
-            { to: "/admin/users", label: c.nav.users, icon: <Users />, show: has("admin") },
-            { to: "/admin/emails", label: c.nav.emails, icon: <Mail />, show: isManager },
+            { to: "/admin/users", label: c.nav.users, icon: <Users />, show: isAdmin },
+            { to: "/admin/emails", label: c.nav.emails, icon: <Mail />, show: isAdmin },
             { to: "/admin/settings", label: c.nav.settings, icon: <Settings />, show: isManager },
           ]}
         />
