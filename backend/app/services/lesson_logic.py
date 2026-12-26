@@ -630,9 +630,9 @@ def close_feedback(db: Session, lesson: OpenLesson) -> dict:
                     f"Ашық сабағыңыз бойынша кері байланыс жинау аяқталды. Алынған пікірлер саны: {n_sub}.",
                 ),
                 tr(
-                    "Вы можете просмотреть оценки, комментарии коллег и AI-анализ, а также написать ответ.",
-                    "You can view the scores, your colleagues' comments and the AI analysis, and write a reply.",
-                    "Сіз бағаларды, әріптестеріңіздің пікірлерін және ЖИ талдауын қарап, жауап жаза аласыз.",
+                    "Вы можете просмотреть оценки и комментарии коллег, а также написать ответ.",
+                    "You can view the scores and your colleagues' comments, and write a reply.",
+                    "Сіз бағалар мен әріптестеріңіздің пікірлерін қарап, жауап жаза аласыз.",
                 ),
             ],
             fields=lesson_fields(lesson),

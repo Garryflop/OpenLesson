@@ -3,7 +3,7 @@
 from sqlalchemy.orm import object_session
 
 from app import clock
-from app.deps import can_view_lesson_details
+from app.deps import can_view_as_staff, can_view_lesson_details
 from app.models import (
     AcademicYear,
     AIAnalysis,
@@ -252,7 +252,9 @@ def lesson_detail(lesson: OpenLesson, viewer: User, analyses: list[AIAnalysis]) 
             "my_feedback": {"id": my_fb.id, "status": my_fb.status, "due_at": my_fb.due_at} if my_fb else None,
             "analyses": {
                 kind: analysis_out(next((a for a in analyses if a.kind == kind), None))
+                # the summary of the reviews is a draft for the methodologist, the teacher reads the reviews themselves
                 for kind in ("plan", "feedback", "invitation")
+                if kind != "feedback" or can_view_as_staff(viewer, lesson)
             }
             if details
             else {},

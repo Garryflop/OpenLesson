@@ -33,14 +33,19 @@ require_admin = require_roles(Role.admin)
 require_analytics = require_roles(Role.admin, Role.methodist, Role.dean, Role.leadership)
 
 
-def can_view_lesson_details(user: User, lesson: OpenLesson) -> bool:
-    """Доступ к служебным разделам карточки (материалы, отзывы, посетители)."""
-    if user.is_manager or user.has_role(Role.leadership) or lesson.teacher_id == user.id:
+def can_view_as_staff(user: User, lesson: OpenLesson) -> bool:
+    """Методист, администратор, руководство и декан своей школы: видят то, что преподавателю занятия не показывают."""
+    if user.is_manager or user.has_role(Role.leadership):
         return True
     if user.has_role(Role.dean) and user.managed_school_id:
         dept = lesson.department
         return bool(dept and dept.school_id == user.managed_school_id)
     return False
+
+
+def can_view_lesson_details(user: User, lesson: OpenLesson) -> bool:
+    """Доступ к служебным разделам карточки (материалы, отзывы, посетители)."""
+    return lesson.teacher_id == user.id or can_view_as_staff(user, lesson)
 
 
 def ensure(condition: bool, message: str | None = None, code: int = status.HTTP_403_FORBIDDEN) -> None:

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app import clock
 from app.db import get_db
-from app.deps import can_view_lesson_details, ensure, get_current_user, require_admin, require_manager
+from app.deps import can_view_as_staff, can_view_lesson_details, ensure, get_current_user, require_admin, require_manager
 from app.i18n import pick, tr
 from app.models import AIAnalysis, Feedback, FeedbackCriterion, FeedbackReply, FeedbackStatus, LessonStatus, OpenLesson, User
 from app.schemas import CriterionIn, FeedbackIn, ReplyIn
@@ -245,6 +245,17 @@ def lesson_feedback_stats(db: Session, lesson: OpenLesson) -> dict:
     }
 
 
+def _ai_summary(db: Session, lesson: OpenLesson, user: User) -> AIAnalysis | None:
+    """The latest AI summary of the reviews; the teacher of the lesson does not get it."""
+    if not can_view_as_staff(user, lesson):
+        return None
+    return db.scalars(
+        select(AIAnalysis)
+        .where(AIAnalysis.lesson_id == lesson.id, AIAnalysis.kind == "feedback")
+        .order_by(AIAnalysis.created_at.desc())
+    ).first()
+
+
 @router.get("/lessons/{lesson_id}/feedback")
 def lesson_feedback(lesson_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     lesson = db.get(OpenLesson, lesson_id)
@@ -254,18 +265,13 @@ def lesson_feedback(lesson_id: int, db: Session = Depends(get_db), user: User = 
     submitted = sorted(
         (f for f in lesson.feedbacks if f.status == FeedbackStatus.submitted.value), key=lambda f: f.submitted_at
     )
-    summary = db.scalars(
-        select(AIAnalysis)
-        .where(AIAnalysis.lesson_id == lesson.id, AIAnalysis.kind == "feedback")
-        .order_by(AIAnalysis.created_at.desc())
-    ).first()
     stats = lesson_feedback_stats(db, lesson)
     if not user.is_manager:
         stats["pending"] = []
     return {
         "items": [feedback_out(f) for f in submitted],
         "stats": stats,
-        "ai_summary": analysis_out(summary),
+        "ai_summary": analysis_out(_ai_summary(db, lesson, user)),
         "can_reply": lesson.teacher_id == user.id,
     }
 
@@ -276,11 +282,7 @@ def lesson_feedback_pdf(lesson_id: int, db: Session = Depends(get_db), user: Use
     if lesson is None:
         raise HTTPException(404)
     ensure(can_view_lesson_details(user, lesson))
-    summary = db.scalars(
-        select(AIAnalysis)
-        .where(AIAnalysis.lesson_id == lesson.id, AIAnalysis.kind == "feedback")
-        .order_by(AIAnalysis.created_at.desc())
-    ).first()
+    summary = _ai_summary(db, lesson, user)
     pdf = reports.feedback_pdf(lesson, lesson_feedback_stats(db, lesson), criteria_list(db, active_only=False), summary)
     return Response(
         pdf,
