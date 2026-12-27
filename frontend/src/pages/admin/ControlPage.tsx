@@ -6,7 +6,8 @@ import type { Lesson, UserBrief } from "../../api/types";
 import { useAuth, useSystem } from "../../auth";
 import { Badge, Button, Card, CardHeader, CardListSkeleton, EmptyState, PageHeader, RowsSkeleton, usePageTitle, useToast } from "../../components/ui";
 import { useI18n } from "../../i18n";
-import { fmtDate, fmtDateTime, parseDate, relative } from "../../lib/format";
+import { fmtDate, fmtDateTime, isDeadlineSoon, relative } from "../../lib/format";
+import { useHashScroll } from "../../lib/hooks";
 
 interface Missing {
   id: number;
@@ -61,6 +62,8 @@ export default function ControlPage() {
     },
     onError: (e: Error) => toast(e.message, "error"),
   });
+  // the tiles of the home page lead to the cards: #violations, #materials, #attendees
+  useHashScroll(!lessons.isLoading && !missing.isLoading);
 
   if (lessons.isLoading) return <CardListSkeleton count={2} />;
   const all = lessons.data ?? [];
@@ -86,27 +89,24 @@ export default function ControlPage() {
         }
       />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Card>
+        <Card id="violations">
           <CardHeader icon={<AlertTriangle className="size-5 text-amber-500" />} title={s.violations.title} subtitle={s.violations.subtitle} />
           <LessonList items={violations} badge={() => <Badge tone="amber">{s.violations.badge}</Badge>} />
         </Card>
-        <Card>
+        <Card id="attendees">
           <CardHeader icon={<Users className="size-5 text-violet-500" />} title={s.attendees.title} subtitle={s.attendees.subtitle} />
           <LessonList items={completed} badge={() => <Badge tone="violet">{s.attendees.badge}</Badge>} />
         </Card>
-        <Card className="lg:col-span-2">
+        <Card id="materials" className="lg:col-span-2">
           <CardHeader icon={<Upload className="size-5 text-red-500" />} title={s.materials.title} subtitle={s.materials.subtitle} />
           <LessonList
             items={pendingMaterials}
-            badge={(l) => {
-              const left = parseDate(l.materials_deadline!).getTime() - now.getTime();
-              return (
-                <div className="flex items-center gap-2">
-                  <span className="hidden text-xs text-gray-500 sm:inline">{s.materials.ofTwo(Number(l.materials.plan) + Number(l.materials.presentation))}</span>
-                  <Badge tone={left < 3 * 86400000 ? "red" : "gray"}>{s.materials.due(relative(l.materials_deadline, now))}</Badge>
-                </div>
-              );
-            }}
+            badge={(l) => (
+              <div className="flex items-center gap-2">
+                <span className="hidden text-xs text-gray-500 sm:inline">{s.materials.ofTwo(Number(l.materials.plan) + Number(l.materials.presentation))}</span>
+                <Badge tone={isDeadlineSoon(l.materials_deadline, now) ? "red" : "gray"}>{s.materials.due(relative(l.materials_deadline, now))}</Badge>
+              </div>
+            )}
           />
         </Card>
         <Card className="lg:col-span-2">

@@ -65,18 +65,18 @@ export default {
     runNothing: "Cycle completed — no new actions",
     noLessons: "No lessons.",
     violations: {
-      title: "Missed deadlines",
+      title: "Materials not submitted on time",
       subtitle: "Decision required: confirm, extend the deadline or annul",
       badge: "Decide",
     },
     attendees: {
-      title: "Attendee registration",
+      title: "No attendance sheet",
       subtitle: "Held lessons without a confirmed attendee list",
       badge: "Confirm",
     },
     materials: {
       title: "Awaiting materials",
-      subtitle: "Lessons that are missing some required documents",
+      subtitle: "Lessons with some documents missing. The nearest deadlines come first",
       ofTwo: (n: number) => `${n} of 2`,
       due: (when: string) => `due ${when}`,
     },

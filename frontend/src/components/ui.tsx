@@ -16,6 +16,7 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import type { LessonStatus } from "../api/types";
 import { useI18n } from "../i18n";
 import { statusMeta, type Tone } from "../lib/format";
@@ -576,16 +577,34 @@ export const useToast = () => useContext(ToastContext);
 
 /* ------------------------------------------------------------------ misc */
 
-export function Stat({ label, value, hint, icon }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode }) {
-  return (
-    <Card className="p-4">
-      <div className="flex items-center justify-between gap-2 text-sm text-gray-500">
+interface StatProps {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  icon?: ReactNode;
+  /** Page with the details: the whole tile becomes a link. */
+  to?: string;
+  /** Nothing to do here: the tile steps back so that the others stand out. */
+  muted?: boolean;
+}
+
+export function Stat({ label, value, hint, icon, to, muted }: StatProps) {
+  const card = (
+    <Card className={clsx("h-full p-4", muted && "bg-gray-50 shadow-none", to && "transition group-hover:border-gray-300 group-hover:shadow-lift")}>
+      <div className={clsx("flex items-center justify-between gap-2 text-sm", to && !muted ? "font-medium text-gray-900" : "text-gray-500")}>
         <span>{label}</span>
-        <span className="text-gray-400 [&>svg]:size-4">{icon}</span>
+        <span className={clsx("text-gray-400 [&>svg]:size-4", muted && "opacity-40 grayscale")}>{icon}</span>
       </div>
-      <div className="mt-2 text-[26px] font-semibold leading-none tracking-[-0.02em] tabular">{value}</div>
+      <div className={clsx("mt-2 text-[26px] font-semibold leading-none tracking-[-0.02em] tabular", muted && "text-gray-400")}>{value}</div>
       {hint && <div className="mt-2 text-xs text-gray-500">{hint}</div>}
     </Card>
+  );
+  return to ? (
+    <Link to={to} className="group block rounded-2xl">
+      {card}
+    </Link>
+  ) : (
+    card
   );
 }
 
