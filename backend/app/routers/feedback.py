@@ -1,25 +1,35 @@
 """Модуль 6. Электронная форма обратной связи, просмотр отзывов и ответы преподавателя."""
 
+import logging
 from statistics import mean
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import clock
-from app.db import get_db
-from app.deps import can_view_as_staff, can_view_lesson_details, ensure, get_current_user, require_admin, require_manager
+from app.db import SessionLocal, get_db
+from app.deps import (
+    can_view_as_staff,
+    can_view_lesson_details,
+    can_view_reviews,
+    ensure,
+    get_current_user,
+    require_admin,
+    require_manager,
+)
 from app.i18n import pick, tr
 from app.models import AIAnalysis, Feedback, FeedbackCriterion, FeedbackReply, FeedbackStatus, LessonStatus, OpenLesson, User
-from app.schemas import CriterionIn, FeedbackIn, ReplyIn
+from app.schemas import CheckIn, ConclusionIn, CriterionIn, FeedbackIn, ReplyIn
 from app.scoring import lesson_mean, rounded
-from app.serializers import analysis_out, feedback_out, lesson_out, user_brief
-from app.services import lesson_logic, notify, reports
+from app.serializers import analysis_out, conclusion_out, feedback_out, lesson_out, user_brief
+from app.services import ai, lesson_logic, notify, reports
 from app.services.notify import Message
 
+log = logging.getLogger("openlesson.feedback")
 router = APIRouter(prefix="/api", tags=["feedback"])
-OPEN = (FeedbackStatus.pending.value, FeedbackStatus.draft.value)
+OPEN = lesson_logic.OPEN_FORMS
 
 
 def criteria_list(db: Session, active_only: bool = True) -> list[FeedbackCriterion]:
@@ -83,12 +93,15 @@ def update_criterion(criterion_id: int, data: CriterionIn, db: Session = Depends
 @router.get("/feedback/my")
 def my_feedback(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     items = db.scalars(select(Feedback).where(Feedback.author_id == user.id).order_by(Feedback.due_at.desc())).all()
-    return [feedback_out(f, include_author=False) | {"lesson": lesson_out(f.lesson, user)} for f in items]
+    return [feedback_out(f, include_author=False, with_check=True) | {"lesson": lesson_out(f.lesson, user)} for f in items]
 
 
 @router.get("/feedback/received")
 def received_feedback(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    """Colleagues' reviews of the open lessons the user has given, one entry per lesson, newest lesson first (spec 8.3)."""
+    """Colleagues' reviews of the open lessons the user has given, one entry per lesson, newest lesson first (spec 8.3).
+
+    A lesson whose reviews are still with the methodologist is listed without them.
+    """
     lessons = db.scalars(
         select(OpenLesson)
         .where(OpenLesson.teacher_id == user.id, OpenLesson.status.in_([LessonStatus.feedback.value, LessonStatus.closed.value]))
@@ -96,11 +109,20 @@ def received_feedback(db: Session = Depends(get_db), user: User = Depends(get_cu
     ).all()
     out = []
     for lesson in lessons:
-        submitted = sorted(
-            (f for f in lesson.feedbacks if f.status == FeedbackStatus.submitted.value), key=lambda f: f.submitted_at, reverse=True
-        )
-        out.append({"lesson": lesson_out(lesson, user), "items": [feedback_out(f) for f in submitted]})
+        released = lesson_logic.reviews_released(lesson)
+        submitted = sorted(lesson_logic.submitted_reviews(lesson), key=lambda f: f.submitted_at, reverse=True) if released else []
+        out.append({
+            "lesson": lesson_out(lesson, user),
+            "items": [feedback_out(f) for f in submitted],
+            "conclusion": conclusion_out(lesson.conclusion) if released else None,
+        })
     return out
+
+
+def _not_sent() -> str:
+    return tr("Отзывы проверяет учебно-методический отдел. Они откроются, когда методист их отправит",
+              "The methodological department is checking the reviews. They will open once they are sent to you",
+              "Пікірлерді оқу-әдістемелік бөлім тексеріп жатыр. Олар әдіскер жібергеннен кейін ашылады")
 
 
 def _get(db: Session, feedback_id: int) -> Feedback:
@@ -115,11 +137,11 @@ def get_feedback(feedback_id: int, db: Session = Depends(get_db), user: User = D
     fb = _get(db, feedback_id)
     is_author = fb.author_id == user.id
     ensure(
-        is_author or (fb.status == FeedbackStatus.submitted.value and can_view_lesson_details(user, fb.lesson)),
+        is_author or (fb.status == FeedbackStatus.submitted.value and can_view_reviews(user, fb.lesson)),
         tr("Форма доступна только зарегистрированному посетителю занятия", "The form is available only to a registered attendee of the lesson",
            "Форма тек сабаққа тіркелген қатысушыға қолжетімді"),
     )
-    return feedback_out(fb) | {
+    return feedback_out(fb, with_check=is_author or can_view_as_staff(user, fb.lesson)) | {
         "lesson": lesson_out(fb.lesson, user),
         "criteria": [criterion_out(c) for c in criteria_list(db)],
         "is_author": is_author,
@@ -151,11 +173,24 @@ def save_draft(feedback_id: int, data: FeedbackIn, db: Session = Depends(get_db)
     _apply(fb, data)
     fb.status = FeedbackStatus.draft.value
     db.commit()
-    return feedback_out(fb, include_author=False)
+    return feedback_out(fb, include_author=False, with_check=True)
+
+
+def _summary_job(lesson_id: int) -> None:
+    with SessionLocal() as db:
+        lesson = db.get(OpenLesson, lesson_id)
+        if lesson:
+            try:
+                ai.summarize_feedback(db, lesson)
+            except Exception:  # noqa: BLE001
+                log.exception("Summary of the reviews failed for lesson %s", lesson_id)
 
 
 @router.post("/feedback/{feedback_id}/submit")
-def submit(feedback_id: int, data: FeedbackIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+def submit(
+    feedback_id: int, data: FeedbackIn, background: BackgroundTasks,
+    db: Session = Depends(get_db), user: User = Depends(get_current_user),
+):
     fb = _get(db, feedback_id)
     _editable(fb, user)
     _apply(fb, data)
@@ -166,8 +201,10 @@ def submit(feedback_id: int, data: FeedbackIn, db: Session = Depends(get_db), us
         raise HTTPException(400, tr("Заполните хотя бы одно текстовое поле (сильные стороны или рекомендации)",
                                     "Fill in at least one text field (strengths or recommendations)",
                                     "Кемінде бір мәтіндік өрісті толтырыңыз (күшті жақтары немесе ұсыныстар)"))
+    corrected = fb.check_status is not None  # returned by the methodologist and sent again
     fb.status = FeedbackStatus.submitted.value
     fb.submitted_at = clock.now()
+    fb.check_status = fb.check_note = fb.checked_at = fb.checked_by_id = None
     lesson = fb.lesson
     author, topic = user.full_name, lesson.topic
     lesson_logic.log_event(
@@ -175,25 +212,54 @@ def submit(feedback_id: int, data: FeedbackIn, db: Session = Depends(get_db), us
             f"Получен отзыв от {author}", f"Review received from {author}", f"{author} пікір қалдырды"
         ), user
     )
-    notify.send(
+    notify.send_many(
         db,
-        lesson.teacher,
+        notify.managers(db),
         lambda: Message(
             kind="feedback_received",
             category="Feedback",
-            title=tr("Получен новый отзыв о вашем открытом занятии", "New review of your open lesson",
-                     "Ашық сабағыңыз туралы жаңа пікір келді"),
-            intro=[tr(f"{author} оставил(а) отзыв о вашем открытом занятии «{topic}».",
-                      f"{author} left a review of your open lesson “{topic}”.",
-                      f"{author} сіздің «{topic}» ашық сабағыңыз туралы пікір қалдырды.")],
+            title=tr("Автор исправил отзыв, проверьте его", "A review was corrected, please check it", "Автор пікірін түзетті, тексеріңіз")
+            if corrected else
+            tr("Новый отзыв ждёт проверки", "A new review is waiting for your check", "Жаңа пікір тексеруді күтіп тұр"),
+            intro=[tr(f"{author} оставил(а) отзыв об открытом занятии «{topic}». Преподаватель увидит его после вашей проверки.",
+                      f"{author} left a review of the open lesson “{topic}”. The teacher will see it after your check.",
+                      f"{author} «{topic}» ашық сабағы туралы пікір қалдырды. Оқытушы оны сіз тексергеннен кейін көреді.")],
             link=f"/lessons/{lesson.id}#feedback",
-            link_label=tr("Посмотреть отзыв", "View the review", "Пікірді қарау"),
+            link_label=tr("Проверить отзыв", "Check the review", "Пікірді тексеру"),
         ),
         lesson,
         email=False,
     )
+    # the last expected review: the methodologists do not have to wait for the deadline
+    collected = not lesson_logic.open_forms(lesson) and lesson_logic.collect_reviews(db, lesson)
     db.commit()
-    return feedback_out(fb, include_author=False)
+    if collected:
+        background.add_task(_summary_job, lesson.id)
+    return feedback_out(fb, include_author=False, with_check=True)
+
+
+@router.post("/feedback/{feedback_id}/check")
+def check_feedback(feedback_id: int, data: CheckIn, db: Session = Depends(get_db), user: User = Depends(require_manager)):
+    """The methodologist accepts the review or returns it to the author with a note."""
+    fb = _get(db, feedback_id)
+    lesson_logic.check_review(db, fb, user, data.decision == "accept", data.note)
+    return feedback_out(fb, with_check=True)
+
+
+def _ensure_teacher(lesson: OpenLesson, user: User) -> None:
+    ensure(lesson.teacher_id == user.id, tr("Отметку «Ознакомлен(а)» ставит только преподаватель, проводивший занятие",
+                                            "Only the teacher who gave the lesson can mark the reviews as read",
+                                            "«Таныстым» белгісін сабақты өткізген оқытушы ғана қояды"))
+
+
+@router.post("/feedback/{feedback_id}/acknowledge")
+def acknowledge_feedback(feedback_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    fb = _get(db, feedback_id)
+    _ensure_teacher(fb.lesson, user)
+    if fb.status != FeedbackStatus.submitted.value:
+        raise HTTPException(400, tr("Отзыв не был отправлен", "The review was not submitted", "Пікір жіберілмеген"))
+    lesson_logic.acknowledge_review(db, fb, user)
+    return feedback_out(fb)
 
 
 @router.post("/feedback/{feedback_id}/replies", status_code=201)
@@ -204,6 +270,7 @@ def reply(feedback_id: int, data: ReplyIn, db: Session = Depends(get_db), user: 
                                                 "Сабақты өткізген оқытушы ғана жауап бере алады"))
     if fb.status != FeedbackStatus.submitted.value:
         raise HTTPException(400, tr("Отзыв ещё не отправлен", "The review has not been submitted yet", "Пікір әлі жіберілмеген"))
+    ensure(lesson_logic.reviews_released(fb.lesson), _not_sent())
     text = data.text.strip()
     r = FeedbackReply(feedback_id=fb.id, author_id=user.id, text=text)
     db.add(r)
@@ -229,7 +296,7 @@ def reply(feedback_id: int, data: ReplyIn, db: Session = Depends(get_db), user: 
 
 def lesson_feedback_stats(db: Session, lesson: OpenLesson) -> dict:
     criteria = criteria_list(db, active_only=False)
-    submitted = [f for f in lesson.feedbacks if f.status == FeedbackStatus.submitted.value]
+    submitted = lesson_logic.submitted_reviews(lesson)
     per = []
     for c in criteria:
         vals = [int(f.scores[str(c.id)]) for f in submitted if f.scores.get(str(c.id))]
@@ -245,6 +312,13 @@ def lesson_feedback_stats(db: Session, lesson: OpenLesson) -> dict:
     }
 
 
+def _lesson(db: Session, lesson_id: int) -> OpenLesson:
+    lesson = db.get(OpenLesson, lesson_id)
+    if lesson is None:
+        raise HTTPException(404)
+    return lesson
+
+
 def _ai_summary(db: Session, lesson: OpenLesson, user: User) -> AIAnalysis | None:
     """The latest AI summary of the reviews; the teacher of the lesson does not get it."""
     if not can_view_as_staff(user, lesson):
@@ -258,30 +332,71 @@ def _ai_summary(db: Session, lesson: OpenLesson, user: User) -> AIAnalysis | Non
 
 @router.get("/lessons/{lesson_id}/feedback")
 def lesson_feedback(lesson_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    lesson = db.get(OpenLesson, lesson_id)
-    if lesson is None:
-        raise HTTPException(404)
+    lesson = _lesson(db, lesson_id)
     ensure(can_view_lesson_details(user, lesson))
-    submitted = sorted(
-        (f for f in lesson.feedbacks if f.status == FeedbackStatus.submitted.value), key=lambda f: f.submitted_at
-    )
+    staff, visible = can_view_as_staff(user, lesson), can_view_reviews(user, lesson)
+    released = lesson_logic.reviews_released(lesson)
+    submitted = sorted(lesson_logic.submitted_reviews(lesson), key=lambda f: f.submitted_at) if visible else []
     stats = lesson_feedback_stats(db, lesson)
+    if not visible:  # the teacher knows how many reviews there are, but not what is in them
+        stats["overall"] = None
+        stats["criteria"] = [c | {"average": None, "count": 0} for c in stats["criteria"]]
     if not user.is_manager:
         stats["pending"] = []
     return {
-        "items": [feedback_out(f) for f in submitted],
+        "items": [feedback_out(f, with_check=staff) for f in submitted],
         "stats": stats,
         "ai_summary": analysis_out(_ai_summary(db, lesson, user)),
-        "can_reply": lesson.teacher_id == user.id,
+        "can_reply": lesson.teacher_id == user.id and released,
+        "review_state": lesson_logic.review_state(lesson),
+        "sent": released,
+        "conclusion": conclusion_out(lesson.conclusion) if visible else None,
+        # what is left to do before sending, only for those who can send
+        "blockers": [{"code": k, "text": v} for k, v in lesson_logic.send_blockers(lesson).items()] if user.is_manager and not released else [],
     }
+
+
+@router.put("/lessons/{lesson_id}/conclusion")
+def put_conclusion(lesson_id: int, data: ConclusionIn, db: Session = Depends(get_db), user: User = Depends(require_manager)):
+    return conclusion_out(lesson_logic.save_conclusion(db, _lesson(db, lesson_id), user, **data.model_dump()))
+
+
+@router.post("/lessons/{lesson_id}/conclusion/send")
+def send_conclusion(lesson_id: int, db: Session = Depends(get_db), user: User = Depends(require_manager)):
+    """Send the checked reviews and the conclusion to the teacher."""
+    return conclusion_out(lesson_logic.send_reviews(db, _lesson(db, lesson_id), user))
+
+
+@router.post("/lessons/{lesson_id}/conclusion/acknowledge")
+def acknowledge_conclusion(lesson_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    lesson = _lesson(db, lesson_id)
+    _ensure_teacher(lesson, user)
+    lesson_logic.acknowledge_conclusion(db, lesson, user)
+    return conclusion_out(lesson.conclusion)
+
+
+@router.get("/acknowledgements")
+def acknowledgements(db: Session = Depends(get_db), _: User = Depends(require_manager)):
+    """Teachers who have not acknowledged all the reviews sent to them, the oldest first."""
+    out = []
+    for lesson in lesson_logic.awaiting_acknowledgement(db):
+        done, total = lesson_logic.ack_progress(lesson)
+        out.append({
+            "lesson": {"id": lesson.id, "topic": lesson.topic, "date": lesson.date},
+            "teacher": user_brief(lesson.teacher),
+            "sent_at": lesson.conclusion.sent_at,
+            "acknowledged": done,
+            "total": total,
+            "reminders": lesson.conclusion.ack_reminders,
+        })
+    return out
 
 
 @router.get("/lessons/{lesson_id}/feedback/pdf")
 def lesson_feedback_pdf(lesson_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    lesson = db.get(OpenLesson, lesson_id)
-    if lesson is None:
-        raise HTTPException(404)
+    lesson = _lesson(db, lesson_id)
     ensure(can_view_lesson_details(user, lesson))
+    ensure(can_view_reviews(user, lesson), _not_sent())
     summary = _ai_summary(db, lesson, user)
     pdf = reports.feedback_pdf(lesson, lesson_feedback_stats(db, lesson), criteria_list(db, active_only=False), summary)
     return Response(

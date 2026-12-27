@@ -8,6 +8,7 @@ from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
 
 from fastapi import HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import clock
@@ -17,11 +18,13 @@ from app.models import (
     AttendanceStatus,
     Feedback,
     FeedbackStatus,
+    LessonConclusion,
     LessonEvent,
     LessonStatus,
     Location,
     MaterialKind,
     OpenLesson,
+    ReviewCheck,
     Trimester,
     TrimesterStatus,
     User,
@@ -530,6 +533,8 @@ def open_feedback(db: Session, lesson: OpenLesson, attendance: Attendance) -> Fe
     due = lesson.feedback_due_at or feedback_due(db, lesson)
     fb = Feedback(lesson_id=lesson.id, author_id=attendance.user_id, due_at=due, opened_at=clock.now())
     lesson.feedbacks.append(fb)
+    if lesson.conclusion is not None:
+        lesson.conclusion.collected_at = None  # one more review is expected
     db.flush()
     notify.send(
         db,
@@ -595,52 +600,297 @@ def confirm_attendance(db: Session, lesson: OpenLesson, actor: User, attendance_
     return confirmed_now
 
 
-def close_feedback(db: Session, lesson: OpenLesson) -> dict:
-    from app.services import ai
+# ---------------------------------------------------------------- reviews: check, conclusion, acknowledgement
+#
+# author submits -> methodologist accepts or returns -> conclusion is written -> everything is sent to the teacher
+# -> the teacher acknowledges every review and the conclusion. Until it is sent, the teacher sees none of it.
 
+OPEN_FORMS = (FeedbackStatus.pending.value, FeedbackStatus.draft.value)
+# steps between the methodologist and the authors, the teacher does not see them in the history of the lesson
+STAFF_EVENTS = {"review_accepted", "review_returned"}
+RETURN_TIME = timedelta(hours=24)  # the author has at least this long to correct a returned review
+
+
+def submitted_reviews(lesson: OpenLesson) -> list[Feedback]:
+    return [f for f in lesson.feedbacks if f.status == FeedbackStatus.submitted.value]
+
+
+def open_forms(lesson: OpenLesson) -> list[Feedback]:
+    """Forms the authors can still fill in, including the reviews returned to them."""
     now = clock.now()
-    missing = []
-    for fb in lesson.feedbacks:
-        if fb.status in (FeedbackStatus.pending.value, FeedbackStatus.draft.value):
-            fb.status = FeedbackStatus.expired.value
-            missing.append(fb.author.full_name)
-    lesson.status = S.closed.value
-    lesson.feedback_closed_at = now
-    submitted = [f for f in lesson.feedbacks if f.status == FeedbackStatus.submitted.value]
-    n_sub, n_miss = len(submitted), len(missing)
-    log_event(db, lesson, "feedback_closed", lambda: tr(
-        f"Срок сбора Feedback истёк. Получено отзывов: {n_sub}, не заполнено: {n_miss}",
-        f"The feedback window has closed. Reviews received: {n_sub}, not filled in: {n_miss}",
-        f"Feedback жинау мерзімі аяқталды. Алынған пікірлер: {n_sub}, толтырылмағаны: {n_miss}",
-    ))
+    return [f for f in lesson.feedbacks if f.status in OPEN_FORMS and now < f.due_at]
+
+
+def reviews_released(lesson: OpenLesson) -> bool:
+    """The reviews are with the teacher: they were sent, or the lesson was closed before the check was introduced."""
+    if lesson.conclusion is not None:
+        return lesson.conclusion.sent_at is not None
+    return lesson.status == S.closed.value
+
+
+def ack_progress(lesson: OpenLesson) -> tuple[int, int]:
+    """How many marks «acknowledged» there are and how many are expected: one per review and one for the conclusion."""
+    marks = [f.acknowledged_at for f in submitted_reviews(lesson)]
+    if lesson.conclusion is not None:
+        marks.append(lesson.conclusion.acknowledged_at)
+    return sum(m is not None for m in marks), len(marks)
+
+
+def review_state(lesson: OpenLesson) -> str | None:
+    """Step of the review path: collecting | to_check | sent | acknowledged; ``None`` outside of it."""
+    conclusion = lesson.conclusion
+    if lesson.status not in (S.feedback.value, S.closed.value) or (conclusion is None and lesson.status == S.closed.value):
+        return None
+    if conclusion is not None and conclusion.sent_at is not None:
+        done, total = ack_progress(lesson)
+        return "acknowledged" if done == total else "sent"
+    if lesson.status == S.feedback.value:
+        nobody_yet = not lesson.feedbacks and lesson.feedback_due_at is not None and clock.now() < lesson.feedback_due_at
+        if open_forms(lesson) or nobody_yet:
+            return "collecting"
+    return "to_check"
+
+
+def awaiting_acknowledgement(db: Session) -> list[OpenLesson]:
+    """Lessons whose reviews were sent to the teacher and are not acknowledged in full, the oldest first."""
+    lessons = db.scalars(
+        select(OpenLesson).join(LessonConclusion).where(LessonConclusion.sent_at.is_not(None)).order_by(LessonConclusion.sent_at)
+    ).all()
+    return [lesson for lesson in lessons if review_state(lesson) == "sent"]
+
+
+def _conclusion(lesson: OpenLesson) -> LessonConclusion:
+    if lesson.conclusion is None:
+        lesson.conclusion = LessonConclusion()
+    return lesson.conclusion
+
+
+def _ensure_not_released(lesson: OpenLesson) -> None:
+    if lesson.status not in (S.feedback.value, S.closed.value):
+        raise HTTPException(400, tr(
+            "Отзывы появятся после занятия, когда внесён явочный лист",
+            "Reviews appear after the lesson, once the attendance sheet is entered",
+            "Пікірлер сабақтан кейін, қатысу парағы енгізілгенде пайда болады",
+        ))
+    if reviews_released(lesson):
+        raise HTTPException(409, tr(
+            "Отзывы уже у преподавателя, изменить их нельзя", "The teacher already has the reviews, they can no longer be changed",
+            "Пікірлер оқытушыға жіберілген, оларды өзгертуге болмайды",
+        ))
+
+
+def check_review(db: Session, fb: Feedback, actor: User, accept: bool, note: str | None = None) -> None:
+    """The methodologist accepts a review or returns it to the author. The text itself is never edited."""
+    lesson = fb.lesson
+    _ensure_not_released(lesson)
+    if fb.status != FeedbackStatus.submitted.value:
+        raise HTTPException(400, tr("Автор ещё не отправил этот отзыв", "The author has not submitted this review yet",
+                                    "Автор бұл пікірді әлі жіберген жоқ"))
+    note = (note or "").strip()
+    if not accept and len(note) < 3:
+        raise HTTPException(400, tr("Напишите автору, что исправить", "Tell the author what to correct", "Авторға нені түзету керегін жазыңыз"))
+    now, author = clock.now(), fb.author.full_name
+    fb.checked_at, fb.checked_by_id = now, actor.id
+    if accept:
+        fb.check_status, fb.check_note = ReviewCheck.accepted.value, None
+        log_event(db, lesson, "review_accepted", lambda: tr(
+            f"Отзыв принят: {author}", f"Review accepted: {author}", f"Пікір қабылданды: {author}",
+        ), actor)
+        db.commit()
+        return
+    fb.check_status, fb.check_note = ReviewCheck.returned.value, note
+    fb.status, fb.submitted_at = FeedbackStatus.draft.value, None
+    fb.due_at = max(fb.due_at, now + RETURN_TIME)
+    fb.opened_at, fb.reminders_sent = now, 0  # reminders are counted from the return
+    log_event(db, lesson, "review_returned", lambda: tr(
+        f"Отзыв возвращён автору: {author}. {note}", f"Review returned to the author: {author}. {note}",
+        f"Пікір авторға қайтарылды: {author}. {note}",
+    ), actor)
+    notify.send(
+        db,
+        fb.author,
+        lambda: Message(
+            kind="feedback_returned",
+            category="Feedback",
+            title=tr("Исправьте отзыв об открытом занятии", "Please correct your review of the open lesson",
+                     "Ашық сабақ туралы пікіріңізді түзетіңіз"),
+            intro=[
+                tr("Учебно-методический отдел вернул ваш отзыв с комментарием:", "The methodological department returned your review with a comment:",
+                   "Оқу-әдістемелік бөлім пікіріңізді түсініктемемен қайтарды:"),
+                note,
+                tr(f"Исправьте отзыв и отправьте его снова до {fmt_dt(fb.due_at)}.", f"Please correct the review and submit it again by {fmt_dt(fb.due_at)}.",
+                   f"Пікірді түзетіп, қайта жіберуіңізді сұраймыз, мерзімі: {fmt_dt(fb.due_at)}."),
+            ],
+            fields=lesson_fields(lesson, with_teacher=True),
+            link=f"/feedback/{fb.id}",
+            link_label=tr("Исправить отзыв", "Correct the review", "Пікірді түзету"),
+        ),
+        lesson,
+    )
     db.commit()
-    if submitted:
-        ai.summarize_feedback(db, lesson)
+
+
+def save_conclusion(
+    db: Session, lesson: OpenLesson, actor: User, *, strengths: str | None, recommendations: str | None, summary: str | None
+) -> LessonConclusion:
+    _ensure_not_released(lesson)
+    conclusion = _conclusion(lesson)
+    conclusion.strengths, conclusion.recommendations, conclusion.summary = (
+        (text or "").strip() or None for text in (strengths, recommendations, summary)
+    )
+    conclusion.author = actor
+    db.commit()
+    return conclusion
+
+
+def send_blockers(lesson: OpenLesson) -> dict[str, str]:
+    """What is left to do before the reviews can be sent to the teacher: code -> text in the current language."""
+    forms = open_forms(lesson)
+    waiting = [f for f in forms if f.check_status != ReviewCheck.returned.value]
+    returned = len(forms) - len(waiting)
+    unchecked = sum(f.check_status != ReviewCheck.accepted.value for f in submitted_reviews(lesson))
+    out = {}
+    if waiting:
+        n, due = len(waiting), fmt_dt(max(f.due_at for f in waiting))
+        out["waiting"] = tr(f"Ещё не заполнили отзыв: {n}, срок до {due}", f"Still to fill in the form: {n}, due by {due}",
+                            f"Пікірді әлі толтырмағандар: {n}, мерзімі: {due}")
+    if returned:
+        out["returned"] = tr(f"Авторы исправляют отзывы: {returned}", f"Being corrected by the authors: {returned}",
+                             f"Авторлар түзетіп жатқан пікірлер: {returned}")
+    if unchecked:
+        out["unchecked"] = tr(f"Не проверено отзывов: {unchecked}", f"Reviews not checked: {unchecked}", f"Тексерілмеген пікірлер: {unchecked}")
+    if lesson.conclusion is None or not lesson.conclusion.summary:
+        out["summary"] = tr("Не заполнено итоговое заключение", "The final conclusion is empty", "Қорытынды тұжырым толтырылмаған")
+    return out
+
+
+def send_reviews(db: Session, lesson: OpenLesson, actor: User) -> LessonConclusion:
+    """Hand the accepted reviews and the conclusion over to the teacher; this also finishes the collection."""
+    _ensure_not_released(lesson)
+    if blockers := send_blockers(lesson):
+        raise HTTPException(400, ". ".join(blockers.values()))
+    now = clock.now()
+    for fb in lesson.feedbacks:
+        if fb.status in OPEN_FORMS:  # the time is over, otherwise there would be a blocker
+            fb.status = FeedbackStatus.expired.value
+    if lesson.status == S.feedback.value:
+        lesson.status, lesson.feedback_closed_at = S.closed.value, now
+    conclusion = lesson.conclusion
+    conclusion.sent_at = now
+    conclusion.collected_at = conclusion.collected_at or now
+    n = len(submitted_reviews(lesson))
+    log_event(db, lesson, "reviews_sent", lambda: tr(
+        f"Преподавателю отправлены заключение УМО и отзывы: {n}",
+        f"The conclusion and the reviews were sent to the teacher, reviews: {n}",
+        f"Оқытушыға ОӘБ қорытындысы мен пікірлер жіберілді, пікір саны: {n}",
+    ), actor)
     notify.send(
         db,
         lesson.teacher,
         lambda: Message(
             kind="feedback_results",
             category=tr("Результаты", "Results", "Нәтижелер"),
-            title=tr("Результаты обратной связи готовы", "Feedback results are ready", "Кері байланыс нәтижелері дайын"),
+            title=tr("Отзывы о вашем открытом занятии готовы", "The reviews of your open lesson are ready",
+                     "Ашық сабағыңыз туралы пікірлер дайын"),
             intro=[
                 tr(
-                    f"Сбор обратной связи по вашему открытому занятию завершён. Получено отзывов: {n_sub}.",
-                    f"Feedback collection for your open lesson is complete. Reviews received: {n_sub}.",
-                    f"Ашық сабағыңыз бойынша кері байланыс жинау аяқталды. Алынған пікірлер саны: {n_sub}.",
+                    f"Учебно-методический отдел проверил отзывы коллег и подготовил заключение. Получено отзывов: {n}.",
+                    f"The methodological department has checked your colleagues' reviews and written a conclusion. Reviews received: {n}.",
+                    f"Оқу-әдістемелік бөлім әріптестеріңіздің пікірлерін тексеріп, қорытынды дайындады. Алынған пікірлер саны: {n}.",
                 ),
                 tr(
-                    "Вы можете просмотреть оценки и комментарии коллег, а также написать ответ.",
-                    "You can view the scores and your colleagues' comments, and write a reply.",
-                    "Сіз бағалар мен әріптестеріңіздің пікірлерін қарап, жауап жаза аласыз.",
+                    "Прочитайте отзывы и заключение и поставьте на каждом отметку «Ознакомлен(а)». На отзыв можно ответить.",
+                    "Please read the reviews and the conclusion and mark each of them as read. You can reply to a review.",
+                    "Пікірлер мен қорытындыны оқып, әрқайсысына «Таныстым» белгісін қойыңыз. Пікірге жауап жазуға болады.",
                 ),
             ],
             fields=lesson_fields(lesson),
-            link=_link(lesson),
-            link_label=tr("Посмотреть отзывы", "View reviews", "Пікірлерді қарау"),
+            link=f"{_link(lesson)}#feedback",
+            link_label=tr("Посмотреть отзывы", "View the reviews", "Пікірлерді қарау"),
         ),
         lesson,
     )
+    db.commit()
+    return conclusion
+
+
+def _acknowledge(db: Session, lesson: OpenLesson, item: Feedback | LessonConclusion, actor: User, message: Callable[[], str]) -> None:
+    """The mark is a proof for the methodologists: it keeps the first date and cannot be removed."""
+    if lesson.conclusion is None or lesson.conclusion.sent_at is None:
+        raise HTTPException(400, tr("Отзывы ещё не отправлены преподавателю", "The reviews have not been sent to the teacher yet",
+                                    "Пікірлер оқытушыға әлі жіберілген жоқ"))
+    if item.acknowledged_at is None:
+        item.acknowledged_at = clock.now()
+        log_event(db, lesson, "acknowledged", message, actor)
+        db.commit()
+
+
+def acknowledge_review(db: Session, fb: Feedback, actor: User) -> None:
+    author = fb.author.full_name
+    _acknowledge(db, fb.lesson, fb, actor, lambda: tr(
+        f"Преподаватель ознакомлен с отзывом: {author}", f"The teacher has read the review: {author}", f"Оқытушы пікірмен танысты: {author}",
+    ))
+
+
+def acknowledge_conclusion(db: Session, lesson: OpenLesson, actor: User) -> None:
+    _acknowledge(db, lesson, lesson.conclusion, actor, lambda: tr(
+        "Преподаватель ознакомлен с заключением УМО", "The teacher has read the conclusion", "Оқытушы ОӘБ қорытындысымен танысты",
+    ))
+
+
+def collect_reviews(db: Session, lesson: OpenLesson) -> bool:
+    """No more reviews are expected: tell the methodologists. ``False`` if they already know; committed by the caller."""
+    conclusion = _conclusion(lesson)
+    if conclusion.collected_at is not None:
+        return False
+    conclusion.collected_at = clock.now()
+    n = len(submitted_reviews(lesson))
+    notify.send_many(
+        db,
+        notify.managers(db),
+        lambda: Message(
+            kind="reviews_collected",
+            category=tr("Проверка отзывов", "Review check", "Пікірлерді тексеру"),
+            title=tr(f"Отзывы собраны: {lesson.teacher.full_name}", f"The reviews are collected: {lesson.teacher.full_name}",
+                     f"Пікірлер жиналды: {lesson.teacher.full_name}"),
+            intro=[
+                tr(f"Сбор отзывов об открытом занятии завершён, получено: {n}.", f"The reviews of the open lesson are collected, received: {n}.",
+                   f"Ашық сабақ туралы пікірлер жиналды, алынғаны: {n}."),
+                tr("Проверьте отзывы, напишите заключение и отправьте всё преподавателю.",
+                   "Please check the reviews, write the conclusion and send everything to the teacher.",
+                   "Пікірлерді тексеріп, қорытынды жазып, бәрін оқытушыға жіберіңіз."),
+            ],
+            fields=lesson_fields(lesson, with_teacher=True),
+            link=f"{_link(lesson)}#feedback",
+            link_label=tr("Проверить отзывы", "Check the reviews", "Пікірлерді тексеру"),
+        ),
+        lesson,
+    )
+    return True
+
+
+def close_feedback(db: Session, lesson: OpenLesson) -> dict:
+    """The time for the reviews is over. The teacher gets them later, when the methodologist sends them."""
+    from app.services import ai
+
+    now = clock.now()
+    missing = []
+    for fb in lesson.feedbacks:
+        if fb.status in OPEN_FORMS and now >= fb.due_at:  # a returned review may have more time
+            fb.status = FeedbackStatus.expired.value
+            missing.append(fb.author.full_name)
+    lesson.status = S.closed.value
+    lesson.feedback_closed_at = now
+    n_sub, n_miss = len(submitted_reviews(lesson)), len(missing)
+    log_event(db, lesson, "feedback_closed", lambda: tr(
+        f"Срок сбора Feedback истёк. Получено отзывов: {n_sub}, не заполнено: {n_miss}",
+        f"The feedback window has closed. Reviews received: {n_sub}, not filled in: {n_miss}",
+        f"Feedback жинау мерзімі аяқталды. Алынған пікірлер: {n_sub}, толтырылмағаны: {n_miss}",
+    ))
+    first_time = collect_reviews(db, lesson)
+    db.commit()
+    if n_sub and first_time:
+        ai.summarize_feedback(db, lesson)
     if missing:
         notify.send_many(
             db,

@@ -3,7 +3,7 @@
 from sqlalchemy.orm import object_session
 
 from app import clock
-from app.deps import can_view_as_staff, can_view_lesson_details
+from app.deps import can_view_as_staff, can_view_lesson_details, can_view_reviews
 from app.models import (
     AcademicYear,
     AIAnalysis,
@@ -11,6 +11,7 @@ from app.models import (
     AttendanceStatus,
     Feedback,
     FeedbackStatus,
+    LessonConclusion,
     LessonMaterial,
     Location,
     Notification,
@@ -21,7 +22,7 @@ from app.models import (
 )
 from app.i18n import pick
 from app.scoring import lesson_mean, rounded
-from app.services.lesson_logic import material_title, public_status, status_label
+from app.services.lesson_logic import STAFF_EVENTS, material_title, public_status, review_state, reviews_released, status_label
 from app.utils import short_name
 
 
@@ -127,6 +128,8 @@ def lesson_out(lesson: OpenLesson, viewer: User | None = None) -> dict:
     # a colleague sees only the public status; the materials check is shown to the teacher and the managers
     details = viewer is None or can_view_lesson_details(viewer, lesson)
     status = lesson.status if details else public_status(lesson.status)
+    # the average score appears together with the reviews: until they are sent, only the staff sees it
+    scored = viewer is None or can_view_as_staff(viewer, lesson) or reviews_released(lesson)
     return {
         "id": lesson.id,
         "trimester_id": lesson.trimester_id,
@@ -157,7 +160,8 @@ def lesson_out(lesson: OpenLesson, viewer: User | None = None) -> dict:
         "attendance_count": len(confirmed),
         "feedback_submitted": len(submitted),
         "feedback_total": len(lesson.feedbacks),
-        "avg_score": rounded(lesson_mean(submitted)),
+        "avg_score": rounded(lesson_mean(submitted)) if scored else None,
+        "review_state": review_state(lesson) if details else None,
         "is_mine": bool(viewer and viewer.id == lesson.teacher_id),
     }
 
@@ -214,6 +218,7 @@ def lesson_detail(lesson: OpenLesson, viewer: User, analyses: list[AIAnalysis]) 
     data = lesson_out(lesson, viewer)
     is_teacher = viewer.id == lesson.teacher_id
     details = can_view_lesson_details(viewer, lesson)
+    staff = can_view_as_staff(viewer, lesson)
     my_att = next((a for a in lesson.attendances if a.user_id == viewer.id), None)
     my_fb = next((f for f in lesson.feedbacks if f.author_id == viewer.id), None)
     now = clock.now()
@@ -243,10 +248,10 @@ def lesson_detail(lesson: OpenLesson, viewer: User, analyses: list[AIAnalysis]) 
                 and lesson.status in ("draft", "scheduled", "materials_ready", "violation"),
                 "view_details": details,
                 "is_teacher": is_teacher,
-                "reply": is_teacher,
+                "reply": is_teacher and can_view_reviews(viewer, lesson),
             },
             "materials_list": [material_out(m) for m in lesson.materials] if details else [],
-            "events": [event_out(e) for e in lesson.events] if details else [],
+            "events": [event_out(e) for e in lesson.events if staff or e.kind not in STAFF_EVENTS] if details else [],
             "qr_token": lesson.qr_token if (viewer.is_manager or is_teacher) and _qr_enabled(lesson) else None,
             "my_attendance": attendance_out(my_att) if my_att else None,
             "my_feedback": {"id": my_fb.id, "status": my_fb.status, "due_at": my_fb.due_at} if my_fb else None,
@@ -254,7 +259,7 @@ def lesson_detail(lesson: OpenLesson, viewer: User, analyses: list[AIAnalysis]) 
                 kind: analysis_out(next((a for a in analyses if a.kind == kind), None))
                 # the summary of the reviews is a draft for the methodologist, the teacher reads the reviews themselves
                 for kind in ("plan", "feedback", "invitation")
-                if kind != "feedback" or can_view_as_staff(viewer, lesson)
+                if kind != "feedback" or staff
             }
             if details
             else {},
@@ -263,7 +268,8 @@ def lesson_detail(lesson: OpenLesson, viewer: User, analyses: list[AIAnalysis]) 
     return data
 
 
-def feedback_out(fb: Feedback, include_author: bool = True) -> dict:
+def feedback_out(fb: Feedback, include_author: bool = True, with_check: bool = False) -> dict:
+    """``with_check``: the decision of the methodologist, for the staff and the author of the review only."""
     return {
         "id": fb.id,
         "lesson_id": fb.lesson_id,
@@ -277,11 +283,29 @@ def feedback_out(fb: Feedback, include_author: bool = True) -> dict:
         "due_at": fb.due_at,
         "submitted_at": fb.submitted_at,
         "updated_at": fb.updated_at,
+        "acknowledged_at": fb.acknowledged_at,
+        "check_status": fb.check_status if with_check else None,
+        "check_note": fb.check_note if with_check else None,
         "author": user_brief(fb.author) if include_author else None,
         "replies": [
             {"id": r.id, "text": r.text, "created_at": r.created_at, "author": user_brief(r.author)}
             for r in fb.replies
         ],
+    }
+
+
+def conclusion_out(c: LessonConclusion | None) -> dict | None:
+    if c is None:
+        return None
+    return {
+        "strengths": c.strengths,
+        "recommendations": c.recommendations,
+        "summary": c.summary,
+        "author": user_brief(c.author),
+        "updated_at": c.updated_at,
+        "sent_at": c.sent_at,
+        "acknowledged_at": c.acknowledged_at,
+        "reminders": c.ack_reminders,
     }
 
 
