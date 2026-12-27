@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import clsx from "clsx";
 import { AlertTriangle, ArrowRight, BarChart3, CalendarDays, ClipboardCheck, MapPin, MessageSquareText, Upload, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
@@ -7,7 +8,7 @@ import { useAuth, useSystem } from "../auth";
 import { DeadlineChip } from "../components/lesson";
 import { Badge, Button, Card, CardHeader, EmptyState, RowsSkeleton, Skeleton, Stat, StatusBadge, usePageTitle } from "../components/ui";
 import { useI18n, type Lang } from "../i18n";
-import { fmtDate, fmtDateTime, localIso, parseDate, relative, weekday } from "../lib/format";
+import { fmtDate, fmtDateTime, isDeadlineSoon, localIso, parseDate, relative, weekday } from "../lib/format";
 
 function LessonRow({ l, extra }: { l: Lesson; extra?: React.ReactNode }) {
   return (
@@ -43,17 +44,70 @@ function greetingName(fullName: string, lang: Lang): string {
   return parts.length >= 3 ? `${parts[1]} ${parts[2]}` : parts[1] ?? fullName;
 }
 
+function MyLessonCard({ loading, lesson }: { loading: boolean; lesson?: Lesson }) {
+  const { t } = useI18n();
+  const h = t.home.myLesson;
+  return (
+    <Card>
+      <CardHeader
+        icon={<Upload className="size-5" />}
+        title={t.common.nav.myLesson}
+        action={
+          <Link to="/my-lessons">
+            <Button size="sm" variant="ghost" icon={<ArrowRight className="size-4" />}>
+              {t.common.actions.open}
+            </Button>
+          </Link>
+        }
+      />
+      {loading ? (
+        <div className="space-y-3 px-5 pb-5">
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-5 w-4/5" />
+          <Skeleton className="h-6 w-56" />
+        </div>
+      ) : lesson ? (
+        <div className="space-y-3 px-5 pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm text-gray-500">
+              {fmtDate(lesson.date, true)} · {lesson.start_time}–{lesson.end_time} · {lesson.location?.code ?? lesson.place}
+            </span>
+            <StatusBadge status={lesson.status} />
+          </div>
+          <div className="text-[17px] font-medium leading-snug">{lesson.topic}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={lesson.materials.plan && lesson.materials.presentation ? "green" : "amber"}>
+              {h.materials(Number(lesson.materials.plan) + Number(lesson.materials.presentation), 2)}
+            </Badge>
+            <DeadlineChip deadline={lesson.materials_deadline} status={lesson.status} />
+          </div>
+        </div>
+      ) : (
+        <EmptyState title={h.emptyTitle} text={h.emptyText} />
+      )}
+    </Card>
+  );
+}
+
+/** One number of the methodist's day: what happened, what to do about it, and a link to the list behind the number. */
+function TaskTile({ count, label, hint, icon, to }: { count?: number; label: string; hint: string; icon: React.ReactNode; to: string }) {
+  const { t } = useI18n();
+  // no number yet: neither the task nor «all good» may be claimed
+  if (count === undefined) return <Stat to={to} label={label} value={t.common.dash} icon={icon} muted />;
+  return <Stat to={to} label={label} value={count} hint={count ? hint : t.home.stats.ok} icon={icon} muted={count === 0} />;
+}
+
 export default function HomePage() {
   const { lang, t } = useI18n();
   const c = t.common;
   const h = t.home;
   usePageTitle(c.nav.home);
-  const { user, isManager, canAnalytics } = useAuth();
+  const { user, isManager, isTeacher, canAnalytics } = useAuth();
   const { now } = useSystem();
   const today = localIso(now).slice(0, 10);
   const inTwoWeeks = localIso(new Date(now.getTime() + 14 * 86400000)).slice(0, 10);
 
-  const mine = useQuery({ queryKey: ["lessons", "mine"], queryFn: () => api.get<Lesson[]>("/api/lessons", { mine: true }) });
+  const mine = useQuery({ queryKey: ["lessons", "mine"], queryFn: () => api.get<Lesson[]>("/api/lessons", { mine: true }), enabled: isTeacher });
   const feedback = useQuery({ queryKey: ["feedback", "my"], queryFn: () => api.get<(Feedback & { lesson: Lesson })[]>("/api/feedback/my") });
   const upcoming = useQuery({
     queryKey: ["lessons", "upcoming", today],
@@ -68,10 +122,9 @@ export default function HomePage() {
   const myNext = mine.data?.find((l) => l.date >= today && l.status !== "annulled");
   const tasks = (feedback.data ?? []).filter((f) => f.status === "pending" || f.status === "draft");
   const violations = attention.data?.filter((l) => l.status === "violation") ?? [];
+  const missing = attention.data?.filter((l) => l.status === "scheduled" && isDeadlineSoon(l.materials_deadline, now)) ?? [];
   const awaiting = attention.data?.filter((l) => l.status === "completed") ?? [];
-  const missing = (attention.data ?? []).filter(
-    (l) => l.status === "scheduled" && l.materials_deadline && parseDate(l.materials_deadline).getTime() - now.getTime() < 4 * 86400000,
-  );
+  const counted = (items: Lesson[]) => (attention.data ? items.length : undefined);
 
   return (
     <div className="space-y-6">
@@ -82,52 +135,32 @@ export default function HomePage() {
 
       {isManager && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Stat label={h.stats.violations} value={violations.length} icon={<AlertTriangle className="size-4 text-amber-500" />} hint={h.stats.violationsHint} />
-          <Stat label={h.stats.awaiting} value={awaiting.length} icon={<Users className="size-4 text-violet-500" />} hint={h.stats.awaitingHint} />
-          <Stat label={h.stats.missing} value={missing.length} icon={<Upload className="size-4 text-red-500" />} hint={h.stats.missingHint} />
+          <TaskTile
+            count={counted(violations)}
+            label={h.stats.violations}
+            hint={h.stats.violationsHint}
+            icon={<AlertTriangle className="text-amber-500" />}
+            to="/admin/control#violations"
+          />
+          <TaskTile
+            count={counted(missing)}
+            label={h.stats.missing}
+            hint={h.stats.missingHint}
+            icon={<Upload className="text-red-500" />}
+            to="/admin/control#materials"
+          />
+          <TaskTile
+            count={counted(awaiting)}
+            label={h.stats.awaiting}
+            hint={h.stats.awaitingHint}
+            icon={<Users className="text-violet-500" />}
+            to="/admin/control#attendees"
+          />
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader
-            icon={<Upload className="size-5" />}
-            title={c.nav.myLesson}
-            action={
-              <Link to="/my-lessons">
-                <Button size="sm" variant="ghost" icon={<ArrowRight className="size-4" />}>
-                  {c.actions.open}
-                </Button>
-              </Link>
-            }
-          />
-          {mine.isLoading ? (
-            <div className="space-y-3 px-5 pb-5">
-              <Skeleton className="h-4 w-2/3" />
-              <Skeleton className="h-5 w-4/5" />
-              <Skeleton className="h-6 w-56" />
-            </div>
-          ) : myNext ? (
-            <div className="space-y-3 px-5 pb-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm text-gray-500">
-                  {fmtDate(myNext.date, true)} · {myNext.start_time}–{myNext.end_time} · {myNext.location?.code ?? myNext.place}
-                </span>
-                <StatusBadge status={myNext.status} />
-              </div>
-              <div className="text-[17px] font-medium leading-snug">{myNext.topic}</div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone={myNext.materials.plan && myNext.materials.presentation ? "green" : "amber"}>
-                  {h.myLesson.materials(Number(myNext.materials.plan) + Number(myNext.materials.presentation), 2)}
-                </Badge>
-                <DeadlineChip deadline={myNext.materials_deadline} status={myNext.status} />
-              </div>
-            </div>
-          ) : (
-            <EmptyState title={h.myLesson.emptyTitle} text={h.myLesson.emptyText} />
-          )}
-        </Card>
-
+      <div className={clsx("grid grid-cols-1 gap-5", isTeacher && "lg:grid-cols-2")}>
+        {isTeacher && <MyLessonCard loading={mine.isLoading} lesson={myNext} />}
         <Card>
           <CardHeader
             icon={<MessageSquareText className="size-5" />}
@@ -178,11 +211,11 @@ export default function HomePage() {
             {violations.map((l) => (
               <LessonRow key={l.id} l={l} extra={<Badge tone="amber">{c.status.violation.label}</Badge>} />
             ))}
-            {awaiting.map((l) => (
-              <LessonRow key={l.id} l={l} extra={<Badge tone="violet">{h.attention.confirmAttendees}</Badge>} />
-            ))}
             {missing.map((l) => (
               <LessonRow key={l.id} l={l} extra={<Badge tone="red">{h.attention.deadline(relative(l.materials_deadline, now))}</Badge>} />
+            ))}
+            {awaiting.map((l) => (
+              <LessonRow key={l.id} l={l} extra={<Badge tone="violet">{h.attention.confirmAttendees}</Badge>} />
             ))}
           </div>
         </Card>

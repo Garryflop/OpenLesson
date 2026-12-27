@@ -2,12 +2,13 @@
 export default {
   greeting: (name: string) => `Здравствуйте, ${name}!`,
   stats: {
-    violations: "Нарушения сроков",
-    violationsHint: "Требуется решение администратора",
-    awaiting: "Ожидают регистрации посетителей",
-    awaitingHint: "Проведённые занятия",
-    missing: "Срок материалов < 4 дней",
-    missingHint: "Документы ещё не загружены",
+    violations: "Материалы не сданы в срок",
+    violationsHint: "Решите: продлить срок или отменить занятие",
+    missing: "Скоро срок сдачи материалов",
+    missingHint: "Осталось меньше 4 дней, документы не загружены",
+    awaiting: "Не внесён явочный лист",
+    awaitingHint: "Занятие прошло. Внесите посетителей, и они получат форму отзыва",
+    ok: "Всё в порядке",
   },
   myLesson: {
     materials: (done: number, total: number) => `Материалы: ${done} из ${total}`,
@@ -23,7 +24,7 @@ export default {
   },
   attention: {
     title: "Требует внимания",
-    confirmAttendees: "Подтвердите посетителей",
+    confirmAttendees: "Внесите явочный лист",
     deadline: (rel: string) => `Срок ${rel}`,
   },
   upcoming: {

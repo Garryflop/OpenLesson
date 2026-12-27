@@ -103,3 +103,8 @@ export function statusMeta(): Record<LessonStatus, { label: string; tone: Tone; 
 export function kindLabels(): Record<string, string> {
   return T().roomKinds;
 }
+
+/** Less than four days left to upload the materials: the lesson is counted on the home page and marked red in the control list. */
+export function isDeadlineSoon(deadline: string | null, now: Date): boolean {
+  return !!deadline && parseDate(deadline).getTime() - now.getTime() < 4 * 86400000;
+}

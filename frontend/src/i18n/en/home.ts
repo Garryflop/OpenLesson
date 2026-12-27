@@ -3,12 +3,13 @@ import type ru from "../ru/home";
 export default {
   greeting: (name: string) => `Hello, ${name}!`,
   stats: {
-    violations: "Deadline violations",
-    violationsHint: "Administrator decision required",
-    awaiting: "Awaiting attendee registration",
-    awaitingHint: "Lessons already held",
-    missing: "Materials due in < 4 days",
-    missingHint: "Documents not uploaded yet",
+    violations: "Materials not submitted on time",
+    violationsHint: "Decide: extend the deadline or annul the lesson",
+    missing: "Materials are due soon",
+    missingHint: "Less than 4 days left, the documents are not uploaded",
+    awaiting: "No attendance sheet",
+    awaitingHint: "The lesson is over. Enter the attendees and they will get the feedback form",
+    ok: "All good",
   },
   myLesson: {
     materials: (done: number, total: number) => `Materials: ${done} of ${total}`,
@@ -24,7 +25,7 @@ export default {
   },
   attention: {
     title: "Needs attention",
-    confirmAttendees: "Confirm attendees",
+    confirmAttendees: "Enter the attendance sheet",
     deadline: (rel: string) => `Due ${rel}`,
   },
   upcoming: {
