@@ -89,6 +89,7 @@ in [YouTrack](https://zarkinzz.youtrack.cloud/issues/DIP).
 | System context, use case and component diagrams | [docs/diagrams/](docs/diagrams/) |
 | UI / UX prototype | [docs/prototype.md](docs/prototype.md) |
 | Verification and evaluation plan | [docs/evaluation-plan.md](docs/evaluation-plan.md) |
+| Findings of the usability test | [docs/usability-findings.md](docs/usability-findings.md) |
 | Project management and risks | [docs/project-management/plan.md](docs/project-management/plan.md) |
 | Supervisor feedback | [docs/supervisor-feedback.md](docs/supervisor-feedback.md) |
 | KZ / RU / EN glossary | [docs/i18n-glossary.md](docs/i18n-glossary.md) |
