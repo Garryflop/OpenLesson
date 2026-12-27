@@ -11,6 +11,8 @@ erDiagram
   OPEN_LESSON ||--o{ FEEDBACK : receives
   USER ||--o{ FEEDBACK : writes
   FEEDBACK ||--o{ FEEDBACK_REPLY : "teacher replies"
+  OPEN_LESSON ||--o| LESSON_CONCLUSION : "is summed up in"
+  USER ||--o{ LESSON_CONCLUSION : "methodist writes"
   OPEN_LESSON ||--o{ AI_ANALYSIS : "plan, feedback, invitation"
   USER ||--o{ NOTIFICATION : receives
 
@@ -21,6 +23,7 @@ erDiagram
   OPEN_LESSON { string topic date date string status datetime materials_deadline datetime feedback_due_at }
   LESSON_MATERIAL { string kind "presentation / plan" bool on_time }
   ATTENDANCE { string source "attendance sheet" string status "confirmed" }
-  FEEDBACK { json scores "1-5 per criterion" string strengths string improvements }
+  FEEDBACK { json scores "1-5 per criterion" string strengths string improvements string check_status "accepted / returned" datetime acknowledged_at }
+  LESSON_CONCLUSION { string strengths string recommendations string summary datetime sent_at datetime acknowledged_at }
   AI_ANALYSIS { string provider "openai / local_llm / rules" json result }
   NOTIFICATION { string title "kk / ru / en" datetime read_at }
