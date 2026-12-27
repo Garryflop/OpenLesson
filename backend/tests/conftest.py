@@ -64,7 +64,7 @@ def travel_to(moment: datetime) -> None:
 
 
 class World:
-    """Small university: one school, admin, dean, three teachers, one trimester."""
+    """Small university: one school, admin, methodist, dean, leadership, three teachers, one trimester."""
 
     def __init__(self, db):
         self.db = db
@@ -83,6 +83,8 @@ class World:
 
         self.admin = user("Админов Админ Админович", "admin", ["admin"], is_faculty=False)
         self.dean = user("Деканова Дина Маратовна", "dean", ["dean"], is_faculty=False, managed_school_id=school.id)
+        self.methodist = user("Методистова Мадина Асановна", "methodist", ["methodist"], is_faculty=False)
+        self.leadership = user("Ректоров Руслан Ильич", "rector", ["leadership"], is_faculty=False)
         self.teacher = user("Ахметова Айгерим Сериковна", "teacher", ["teacher"])
         self.obs1 = user("Ким Виктор Александрович", "kim", ["teacher"])
         self.obs2 = user("Петров Алексей Игоревич", "petrov", ["teacher"])
