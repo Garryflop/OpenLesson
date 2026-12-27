@@ -6,6 +6,9 @@ stateDiagram-v2
   state "Materials uploaded" as Uploaded
   state "Missed deadline" as Violation
   state "Collecting feedback" as Feedback
+  state "Checked by the methodist" as Checking
+  state "Sent to the teacher" as Sent
+  state "Read by the teacher" as Acknowledged
 
   [*] --> Draft
   Draft --> Awaiting: schedule approved
@@ -17,11 +20,23 @@ stateDiagram-v2
   Violation --> Annulled: admin annuls
   Confirmed --> Held: lesson ends
   Held --> Feedback: attendance sheet confirmed
-  Feedback --> Closed: +3 days, AI summary
-  Closed --> [*]
+  Feedback --> Checking: all reviews in, or +3 days
+  Checking --> Sent: reviews accepted, conclusion written
+  Sent --> Acknowledged: all reviews and the conclusion marked as read
+  Acknowledged --> [*]
   Annulled --> [*]
 
   note right of Confirmed
     reminders at -10 / -7 days,
     poster to all staff at -3 days
+  end note
+
+  note right of Checking
+    a review can be returned to its author,
+    AI summary helps to write the conclusion
+  end note
+
+  note right of Sent
+    reminders at +3 / +7 days,
+    then the methodist is told
   end note
