@@ -2,8 +2,13 @@
 
 All poster texts (labels, dates, school name, default invitation) follow the ``poster_language``
 setting (kk | ru | en), not the language of the user who triggered the generation.
+
+The look follows the ``poster_theme`` setting: "auto" takes the theme by the date of the lesson.
 """
 
+import logging
+from dataclasses import dataclass
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
@@ -21,9 +26,43 @@ from app.utils import fmt_date, fmt_range
 
 W, H = 1240, 1754  # A4 @ 150 dpi
 MARGIN = 90
+HEADER_H = 560
 INK = (57, 48, 38)  # AITU logo dark brown
 MUTED = (96, 92, 86)
 DEFAULT_LOGO = BASE_DIR / "app" / "data" / "aitu-logo.png"
+ARTWORK = BASE_DIR / "app" / "data" / "posters"  # drawn by tools/draw_posters.py
+
+log = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class Theme:
+    primary: str  # header and footer
+    accent: str  # on the header
+    label: str  # the same role on white, where a light accent cannot be read
+
+
+# the contrast of every pair is at least 5 to 1: white and accent on primary, label on white
+THEMES = {
+    "autumn": Theme("#5A2E12", "#F0A04B", "#A8540F"),
+    "winter": Theme("#12344F", "#8CC8E8", "#1F6F9C"),
+    "new_year": Theme("#0F3D2E", "#E3B75A", "#9A1F2B"),
+    "spring": Theme("#2B5538", "#F7B6C8", "#2F7A45"),
+    "nauryz": Theme("#00545C", "#F5C04A", "#00747F"),
+}
+# (month, day) of the first and the last day
+HOLIDAYS = {"new_year": ((12, 15), (1, 10)), "nauryz": ((3, 14), (3, 25))}
+SEASONS = {12: "winter", 1: "winter", 2: "winter", 3: "spring", 4: "spring", 5: "spring", 9: "autumn", 10: "autumn", 11: "autumn"}
+
+
+def theme_for(day: date) -> str:
+    """Theme of the poster by the date of the lesson: a holiday comes before the season."""
+    key = (day.month, day.day)
+    for name, (first, last) in HOLIDAYS.items():
+        # the New Year period goes over the end of the year
+        if (first <= key <= last) if first <= last else (key >= first or key <= last):
+            return name
+    return SEASONS.get(day.month, "classic")  # there is no artwork for the summer
 
 
 @lru_cache(maxsize=64)
@@ -100,14 +139,20 @@ def _logo(canvas: Image.Image, draw: ImageDraw.ImageDraw, logo_file: str | None,
     canvas.alpha_composite(logo, (x + pad_x, y + pad_y))
 
 
-def render(lesson: OpenLesson, cfg: dict, invitation: str) -> Image.Image:
-    primary = _hex(cfg.get("poster_primary_color") or "#12344F")
-    accent = _hex(cfg.get("poster_accent_color") or "#2E9DCA")
+def _artwork(name: str) -> Image.Image | None:
+    """Picture of the theme. A poster without it is better than no poster, so an error is only logged."""
+    try:
+        art = Image.open(ARTWORK / f"{name}.png").convert("RGBA")
+        return art if art.size == (W, HEADER_H) else art.resize((W, HEADER_H), Image.LANCZOS)
+    except OSError:
+        log.exception("Poster theme %s: the picture cannot be read, the classic look is used", name)
+        return None
 
-    img = Image.new("RGBA", (W, H), (255, 255, 255, 255))
-    header_h = 560
+
+def _classic_header(img: Image.Image, primary: tuple, accent: tuple) -> None:
+    """Translucent geometric accents, composited over the navy band."""
+    header_h = HEADER_H
     ImageDraw.Draw(img).rectangle((0, 0, W, header_h), fill=primary)
-    # translucent geometric accents, composited over the navy band
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     o = ImageDraw.Draw(overlay)
     o.ellipse((W - 470, -330, W + 230, 370), fill=accent + (55,))
@@ -118,6 +163,23 @@ def render(lesson: OpenLesson, cfg: dict, invitation: str) -> Image.Image:
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(overlay).ellipse((W - 290, 250, W + 110, 650), fill=accent + (95,))
     img.alpha_composite(overlay.crop((0, header_h, W, H)), (0, header_h))
+
+
+def render(lesson: OpenLesson, cfg: dict, invitation: str) -> Image.Image:
+    choice = cfg.get("poster_theme") or "auto"
+    name = theme_for(lesson.date) if choice == "auto" else choice
+    theme = THEMES.get(name)
+    art = _artwork(name) if theme else None
+    header_h = HEADER_H
+    img = Image.new("RGBA", (W, H), (255, 255, 255, 255))
+    if theme and art:
+        primary, accent, label = _hex(theme.primary), _hex(theme.accent), _hex(theme.label)
+        ImageDraw.Draw(img).rectangle((0, 0, W, header_h - 1), fill=primary)
+        img.alpha_composite(art)
+    else:  # the classic look with the colours from the settings
+        primary = _hex(cfg.get("poster_primary_color") or "#12344F")
+        accent = label = _hex(cfg.get("poster_accent_color") or "#2E9DCA")
+        _classic_header(img, primary, accent)
     d = ImageDraw.Draw(img)
 
     _logo(img, d, cfg.get("poster_logo"), MARGIN, 64)
@@ -137,7 +199,7 @@ def render(lesson: OpenLesson, cfg: dict, invitation: str) -> Image.Image:
 
     # --- topic & discipline
     y = header_h + 60
-    d.text((MARGIN, y), tr("ТЕМА", "TOPIC", "ТАҚЫРЫБЫ"), font=_font("bold", 24), fill=accent)
+    d.text((MARGIN, y), tr("ТЕМА", "TOPIC", "ТАҚЫРЫБЫ"), font=_font("bold", 24), fill=label)
     y += 40
     for line in _wrap(d, lesson.topic, _font("bold", 58), W - 2 * MARGIN, 3):
         d.text((MARGIN, y), line, font=_font("bold", 58), fill=INK)
@@ -167,9 +229,9 @@ def render(lesson: OpenLesson, cfg: dict, invitation: str) -> Image.Image:
         ("clock", tr("Время", "Time", "Уақыты"), fmt_range(lesson.start_time, lesson.end_time)),
         ("pin", tr("Место", "Location", "Орны"), lesson.place),
     ]
-    for icon, label, value in rows:
-        _icon(d, icon, MARGIN, y, accent)
-        d.text((MARGIN + 92, y + 2), label, font=_font("regular", 24), fill=MUTED)
+    for icon, caption, value in rows:
+        _icon(d, icon, MARGIN, y, label)
+        d.text((MARGIN + 92, y + 2), caption, font=_font("regular", 24), fill=MUTED)
         value = _wrap(d, value, _font("bold", 34), W - 2 * MARGIN - 92, 1)[0] if value else ""
         d.text((MARGIN + 92, y + 30), value, font=_font("bold", 34), fill=INK)
         y += 90
@@ -182,7 +244,7 @@ def render(lesson: OpenLesson, cfg: dict, invitation: str) -> Image.Image:
     box_lines = _wrap(d, invitation, _font("regular", 28), W - 2 * MARGIN - 60, max_lines)
     box_h = 44 + len(box_lines) * 40
     d.rounded_rectangle((MARGIN, y, W - MARGIN, y + box_h), 28, fill=(241, 245, 251))
-    d.rectangle((MARGIN, y + 22, MARGIN + 8, y + box_h - 22), fill=accent)
+    d.rectangle((MARGIN, y + 22, MARGIN + 8, y + box_h - 22), fill=label)
     ty = y + 22
     for line in box_lines:
         d.text((MARGIN + 36, ty), line, font=_font("regular", 28), fill=INK)
