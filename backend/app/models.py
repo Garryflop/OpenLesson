@@ -59,6 +59,13 @@ class AttendanceStatus(str, enum.Enum):
     rejected = "rejected"
 
 
+class ReviewCheck(str, enum.Enum):
+    """Decision of the methodologist about a submitted review; empty while it waits for the check."""
+
+    accepted = "accepted"
+    returned = "returned"  # sent back to the author, the form is open again
+
+
 class FeedbackStatus(str, enum.Enum):
     pending = "pending"  # форма открыта, не начата
     draft = "draft"
@@ -257,6 +264,7 @@ class OpenLesson(Base):
     materials: Mapped[list[LessonMaterial]] = relationship(back_populates="lesson", cascade="all, delete-orphan")
     attendances: Mapped[list[Attendance]] = relationship(back_populates="lesson", cascade="all, delete-orphan")
     feedbacks: Mapped[list[Feedback]] = relationship(back_populates="lesson", cascade="all, delete-orphan")
+    conclusion: Mapped[LessonConclusion | None] = relationship(back_populates="lesson", cascade="all, delete-orphan", uselist=False)
     events: Mapped[list[LessonEvent]] = relationship(
         back_populates="lesson", cascade="all, delete-orphan", order_by="LessonEvent.created_at"
     )
@@ -380,8 +388,15 @@ class Feedback(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=_now, onupdate=_now)
     reminders_sent: Mapped[int] = mapped_column(Integer, default=0)
 
+    # the methodologist checks the review first, then the teacher acknowledges it
+    check_status: Mapped[str | None] = mapped_column(String(16))  # ReviewCheck
+    check_note: Mapped[str | None] = mapped_column(Text)  # why the review was returned to the author
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime)
+    checked_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime)
+
     lesson: Mapped[OpenLesson] = relationship(back_populates="feedbacks")
-    author: Mapped[User] = relationship()
+    author: Mapped[User] = relationship(foreign_keys=[author_id])
     replies: Mapped[list[FeedbackReply]] = relationship(
         back_populates="feedback", cascade="all, delete-orphan", order_by="FeedbackReply.created_at"
     )
@@ -402,6 +417,32 @@ class FeedbackReply(Base):
 
     feedback: Mapped[Feedback] = relationship(back_populates="replies")
     author: Mapped[User] = relationship()
+
+
+class LessonConclusion(Base):
+    """Conclusion of the methodological department on one lesson; the reviews reach the teacher together with it.
+
+    The row appears when the reviews are collected or when the methodologist saves the first draft. A closed lesson
+    without a row was finished before the check was introduced: its reviews are already with the teacher.
+    """
+
+    __tablename__ = "lesson_conclusions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    lesson_id: Mapped[int] = mapped_column(ForeignKey("open_lessons.id", ondelete="CASCADE"), unique=True)
+    strengths: Mapped[str | None] = mapped_column(Text)
+    recommendations: Mapped[str | None] = mapped_column(Text)
+    summary: Mapped[str | None] = mapped_column(Text)
+    author_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=_now, onupdate=_now)
+    collected_at: Mapped[datetime | None] = mapped_column(DateTime)  # the methodologists were told that the reviews are in
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime)
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime)
+    ack_reminders: Mapped[int] = mapped_column(Integer, default=0)
+
+    lesson: Mapped[OpenLesson] = relationship(back_populates="conclusion")
+    author: Mapped[User | None] = relationship()
 
 
 class AIAnalysis(Base):
