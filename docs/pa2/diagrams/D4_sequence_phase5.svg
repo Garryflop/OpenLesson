@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 884" role="img" aria-label="D4. Sequence diagram of the core scenario, UML">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.5"/></marker>
+<style>
+    text{font-family:Onest,"Segoe UI",Arial,sans-serif}
+    .h1{font-size:20px;font-weight:700;fill:#12344f}
+    .sub{font-size:12.5px;fill:#475569}
+    .ph{font-size:12px;font-weight:700;fill:#ffffff}
+    .pbox{fill:#eef6fb;stroke:#185a80;stroke-width:1.4}
+    .pai{fill:#fef3c7;stroke:#d97706;stroke-width:2.4}
+    .pext{fill:#ffffff;stroke:#64748b;stroke-width:1.4;stroke-dasharray:6 4}
+    .act{fill:#eef6fb;stroke:#12344f;stroke-width:1.6}
+    .pt{font-size:12.5px;font-weight:700;fill:#12344f}
+    .ps{font-size:10.5px;fill:#334155}
+    .life{stroke:#94a3b8;stroke-width:1.2;stroke-dasharray:5 4}
+    .m{font-size:11.5px;fill:#12344f}
+    .n{font-size:9.5px;font-weight:700;fill:#ffffff}
+    .ar{stroke:#334155;stroke-width:1.4;fill:none}
+    .rp{stroke:#334155;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+    .fr{fill:none;stroke:#185a80;stroke-width:1.3}
+    .frt{fill:#d6eaf5;stroke:#185a80;stroke-width:1.1}
+    .frd{stroke:#185a80;stroke-width:1.1;stroke-dasharray:6 4}
+    .ft{font-size:11px;font-weight:700;fill:#12344f}
+    .g{font-size:11px;font-style:italic;fill:#185a80}
+    .b{font-size:13px;font-weight:700;fill:#12344f}
+    .d{font-size:11.5px;fill:#1f2937}
+    .s{font-size:11px;fill:#475569}
+    </style>
+</defs>
+<rect x="0" y="0" width="1050" height="884" fill="#ffffff"/>
+<text class="h1" x="20" y="30">D4, phase 5. Reviews and the AI summary, with the fallback of the riskiest part</text>
+<text class="sub" x="20" y="50">Notation: UML 2 sequence diagram. Extract of D4 (steps 22 to 32). Full diagram: docs/pa2/diagrams/D4_sequence.svg</text>
+<rect x="10" y="150" width="1030" height="582" fill="#eef6fb" stroke="#d6e2ec"/>
+<line class="life" x1="55" y1="128" x2="55" y2="746"/>
+<line class="life" x1="160" y1="128" x2="160" y2="746"/>
+<line class="life" x1="380" y1="128" x2="380" y2="746"/>
+<line class="life" x1="560" y1="128" x2="560" y2="746"/>
+<line class="life" x1="720" y1="128" x2="720" y2="746"/>
+<line class="life" x1="860" y1="128" x2="860" y2="746"/>
+<line class="life" x1="985" y1="128" x2="985" y2="746"/>
+<rect x="10" y="150" width="330" height="22" fill="#12344f"/>
+<text class="ph" x="20" y="165">5. Reviews and AI summary (FR-13, FR-22, NFR-8)</text>
+<circle class="act" cx="55" cy="78" r="7"/><path class="act" d="M55,85 v14 M45,90 h20 M55,99 l-8,10 M55,99 l8,10"/>
+<text class="pt" x="55" y="122" text-anchor="middle">Observer</text>
+<circle class="act" cx="55" cy="754" r="7"/><path class="act" d="M55,761 v14 M45,766 h20 M55,775 l-8,10 M55,775 l8,10"/>
+<text class="pt" x="55" y="798" text-anchor="middle">Observer</text>
+<rect class="pbox" x="117" y="76" width="86" height="46" rx="6"/>
+<text class="pt" x="160" y="96" text-anchor="middle">Web app</text>
+<text class="ps" x="160" y="111" text-anchor="middle">[Container]</text>
+<rect class="pbox" x="117" y="752" width="86" height="46" rx="6"/>
+<text class="pt" x="160" y="772" text-anchor="middle">Web app</text>
+<text class="ps" x="160" y="787" text-anchor="middle">[Container]</text>
+<rect class="pbox" x="330" y="76" width="99" height="46" rx="6"/>
+<text class="pt" x="380" y="96" text-anchor="middle">API routers</text>
+<text class="ps" x="380" y="111" text-anchor="middle">routers.*</text>
+<rect class="pbox" x="330" y="752" width="99" height="46" rx="6"/>
+<text class="pt" x="380" y="772" text-anchor="middle">API routers</text>
+<text class="ps" x="380" y="787" text-anchor="middle">routers.*</text>
+<rect class="pbox" x="480" y="76" width="161" height="46" rx="6"/>
+<text class="pt" x="560" y="96" text-anchor="middle">services.automation</text>
+<text class="ps" x="560" y="111" text-anchor="middle">run_cycle, lesson_logic</text>
+<rect class="pbox" x="480" y="752" width="161" height="46" rx="6"/>
+<text class="pt" x="560" y="772" text-anchor="middle">services.automation</text>
+<text class="ps" x="560" y="787" text-anchor="middle">run_cycle, lesson_logic</text>
+<rect class="pai" x="655" y="76" width="130" height="46" rx="6"/>
+<text class="pt" x="720" y="96" text-anchor="middle">services.ai</text>
+<text class="ps" x="720" y="111" text-anchor="middle">riskiest part, PoC</text>
+<rect class="pai" x="655" y="752" width="130" height="46" rx="6"/>
+<text class="pt" x="720" y="772" text-anchor="middle">services.ai</text>
+<text class="ps" x="720" y="787" text-anchor="middle">riskiest part, PoC</text>
+<rect class="pbox" x="817" y="76" width="86" height="46" rx="6"/>
+<text class="pt" x="860" y="96" text-anchor="middle">Database</text>
+<text class="ps" x="860" y="111" text-anchor="middle">[Container]</text>
+<rect class="pbox" x="817" y="752" width="86" height="46" rx="6"/>
+<text class="pt" x="860" y="772" text-anchor="middle">Database</text>
+<text class="ps" x="860" y="787" text-anchor="middle">[Container]</text>
+<rect class="pext" x="932" y="76" width="107" height="46" rx="6"/>
+<text class="pt" x="985" y="96" text-anchor="middle">LLM provider</text>
+<text class="ps" x="985" y="111" text-anchor="middle">[External]</text>
+<rect class="pext" x="932" y="752" width="107" height="46" rx="6"/>
+<text class="pt" x="985" y="772" text-anchor="middle">LLM provider</text>
+<text class="ps" x="985" y="787" text-anchor="middle">[External]</text>
+<rect class="fr" x="665" y="436" width="375" height="234"/>
+<path class="frt" d="M665,436 h34 v12 l-7,7 h-27 z"/><text class="ft" x="671" y="450">alt</text>
+<text class="g" x="707" y="451">[valid answer within ai_timeout (120 s)]</text>
+<text class="g" x="707" y="561">[error, timeout or invalid JSON]</text>
+<line class="frd" x1="665" y1="546" x2="1040" y2="546"/>
+<path class="ar" d="M64,212 H158" marker-end="url(#ah)"/>
+<path class="ar" d="M169,256 H378" marker-end="url(#ah)"/>
+<path class="ar" d="M389,286 H858" marker-end="url(#ah)"/>
+<path class="ar" d="M569,330 H858" marker-end="url(#ah)"/>
+<path class="ar" d="M569,374 H718" marker-end="url(#ah)"/>
+<path class="ar" d="M729,418 H983" marker-end="url(#ah)"/>
+<path class="rp" d="M976,484 H722" marker-end="url(#open)"/>
+<path class="ar" d="M729,528 H858" marker-end="url(#ah)"/>
+<path class="ar" d="M729,580 H760 V598 H723" marker-end="url(#ah)"/>
+<path class="ar" d="M729,650 H858" marker-end="url(#ah)"/>
+<path class="ar" d="M569,706 H858" marker-end="url(#ah)"/>
+<rect x="67" y="180" width="112" height="30" fill="#eef6fb"/>
+<text class="m" x="71" y="192" text-anchor="start">fill the 8 scores</text>
+<text class="m" x="71" y="206" text-anchor="start">and the comments</text>
+<rect x="172" y="224" width="191" height="30" fill="#eef6fb"/>
+<text class="m" x="176" y="236" text-anchor="start">POST /api/feedback/{id}/submit</text>
+<text class="m" x="176" y="250" text-anchor="start">(routers.feedback)</text>
+<rect x="491" y="268" width="258" height="16" fill="#eef6fb"/>
+<text class="m" x="620.0" y="280" text-anchor="middle">Feedback submitted, notice to the teacher</text>
+<rect x="624" y="298" width="173" height="30" fill="#eef6fb"/>
+<text class="m" x="710.0" y="310" text-anchor="middle">review window closed:</text>
+<text class="m" x="710.0" y="324" text-anchor="middle">lesson_logic.close_feedback</text>
+<rect x="572" y="342" width="197" height="30" fill="#eef6fb"/>
+<text class="m" x="576" y="354" text-anchor="start">summarize_feedback(lesson)</text>
+<text class="m" x="576" y="368" text-anchor="start">in the methodologist&#x27;s language</text>
+<rect x="766" y="386" width="173" height="30" fill="#eef6fb"/>
+<text class="m" x="852.5" y="398" text-anchor="middle">chat completion with the</text>
+<text class="m" x="852.5" y="412" text-anchor="middle">FeedbackSummary JSON schema</text>
+<rect x="812" y="466" width="81" height="16" fill="#eef6fb"/>
+<text class="m" x="852.5" y="478" text-anchor="middle">JSON summary</text>
+<rect x="732" y="496" width="130" height="30" fill="#eef6fb"/>
+<text class="m" x="736" y="508" text-anchor="start">AIAnalysis, provider</text>
+<text class="m" x="736" y="522" text-anchor="start">local_llm or openai</text>
+<rect x="764" y="565" width="100" height="30" fill="#eef6fb"/>
+<text class="m" x="768" y="577" text-anchor="start">rule-based</text>
+<text class="m" x="768" y="591" text-anchor="start">_local_feedback</text>
+<rect x="732" y="618" width="130" height="30" fill="#eef6fb"/>
+<text class="m" x="736" y="630" text-anchor="start">AIAnalysis, provider</text>
+<text class="m" x="736" y="644" text-anchor="start">local, error text</text>
+<rect x="618" y="674" width="185" height="30" fill="#eef6fb"/>
+<text class="m" x="710.0" y="686" text-anchor="middle">feedback_results notification</text>
+<text class="m" x="710.0" y="700" text-anchor="middle">and email to the teacher</text>
+<circle cx="55" cy="212" r="8.5" fill="#12344f"/><text class="n" x="55" y="215.5" text-anchor="middle">22</text>
+<circle cx="160" cy="256" r="8.5" fill="#12344f"/><text class="n" x="160" y="259.5" text-anchor="middle">23</text>
+<circle cx="380" cy="286" r="8.5" fill="#12344f"/><text class="n" x="380" y="289.5" text-anchor="middle">24</text>
+<circle cx="560" cy="330" r="8.5" fill="#12344f"/><text class="n" x="560" y="333.5" text-anchor="middle">25</text>
+<circle cx="560" cy="374" r="8.5" fill="#12344f"/><text class="n" x="560" y="377.5" text-anchor="middle">26</text>
+<circle cx="720" cy="418" r="8.5" fill="#12344f"/><text class="n" x="720" y="421.5" text-anchor="middle">27</text>
+<circle cx="985" cy="484" r="8.5" fill="#12344f"/><text class="n" x="985" y="487.5" text-anchor="middle">28</text>
+<circle cx="720" cy="528" r="8.5" fill="#12344f"/><text class="n" x="720" y="531.5" text-anchor="middle">29</text>
+<circle cx="720" cy="580" r="8.5" fill="#12344f"/><text class="n" x="720" y="583.5" text-anchor="middle">30</text>
+<circle cx="720" cy="650" r="8.5" fill="#12344f"/><text class="n" x="720" y="653.5" text-anchor="middle">31</text>
+<circle cx="560" cy="706" r="8.5" fill="#12344f"/><text class="n" x="560" y="709.5" text-anchor="middle">32</text>
+<text class="b" x="20" y="838">Legend</text>
+<path class="ar" d="M95,834 H135" marker-end="url(#ah)"/><text class="d" x="143" y="838">Call or message</text>
+<path class="rp" d="M255,834 H295" marker-end="url(#open)"/><text class="d" x="303" y="838">Reply</text>
+<circle cx="368" cy="834" r="8.5" fill="#12344f"/><text class="n" x="368" y="837.5" text-anchor="middle">7</text><text class="d" x="384" y="838">Step number</text>
+<rect class="fr" x="485" y="824" width="44" height="20"/><path class="frt" d="M485,824 h22 v8 l-5,5 h-17 z"/><text class="d" x="537" y="838">alt fragment, [guard] and else branch</text>
+<text class="s" x="20" y="864">Message names are the code names: HTTP paths of backend/app/routers, functions of backend/app/services, classes of backend/app/models.py. The same flow is the core scenario of D2 and D3.</text>
+</svg>

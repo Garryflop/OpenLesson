@@ -1,0 +1,37 @@
+{
+  "status": "incomplete",
+  "planned": 18,
+  "produced": 9,
+  "valid_json": 9,
+  "invalid_outputs": [],
+  "statements": 116,
+  "invented_by_rater": {
+    "rater_dana": 0,
+    "rater_amina": 0
+  },
+  "distorted_by_rater": {
+    "rater_dana": 0,
+    "rater_amina": 0
+  },
+  "unrated_by_rater": {
+    "rater_dana": 116,
+    "rater_amina": 116
+  },
+  "precheck": {
+    "invented": 1,
+    "distorted": 11,
+    "rated": 116,
+    "indicates": "fail"
+  },
+  "reasons": [
+    "only 9 of 18 planned outputs were produced",
+    "the two team ratings are not complete"
+  ],
+  "skipped_models": [
+    {
+      "model": "openai:gpt-4o-mini",
+      "reason": "OPENAI_API_KEY is not set",
+      "outputs_not_produced": 9
+    }
+  ]
+}

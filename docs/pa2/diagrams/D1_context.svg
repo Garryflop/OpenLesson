@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 700" role="img" aria-label="D1. System context diagram of OpenLesson, C4 model level 1">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<style>
+text{font-family:Onest,"Segoe UI",Arial,sans-serif}
+.h1{font-size:20px;font-weight:700;fill:#12344f}
+.sub{font-size:12.5px;fill:#475569}
+.per{fill:#eef6fb;stroke:#185a80;stroke-width:1.5}
+.sys{fill:#12344f;stroke:#12344f;stroke-width:1.5}
+.ext{fill:#ffffff;stroke:#64748b;stroke-width:1.5;stroke-dasharray:6 4}
+.t{font-size:14px;font-weight:700;fill:#12344f}
+.tw{font-size:16px;font-weight:700;fill:#ffffff}
+.s{font-size:11.5px;fill:#334155}
+.sw{font-size:12px;fill:#dbeafe}
+.s2{font-size:11px;fill:#475569}
+.b{font-size:13px;font-weight:700;fill:#12344f}
+.d{font-size:12px;fill:#1f2937}
+.l{font-size:11px;fill:#185a80;font-weight:600}
+.lbg{fill:#ffffff}
+.ar{stroke:#334155;stroke-width:1.5;fill:none}
+</style>
+</defs>
+<rect x="0" y="0" width="1440" height="700" fill="#ffffff"/>
+<text class="h1" x="20" y="30">D1. System context diagram of OpenLesson</text>
+<text class="sub" x="20" y="50">Notation: C4 model, level 1. Persons are the roles of the Role enum in backend/app/models.py. Labels name the purpose and the protocol of each relationship.</text>
+<rect class="per" x="20" y="80" width="230" height="86" rx="9"/>
+<text class="t" x="135.0" y="111.0" text-anchor="middle">Teacher</text>
+<text class="s" x="135.0" y="128.0" text-anchor="middle">[Person, role teacher]</text>
+<text class="s" x="135.0" y="144.0" text-anchor="middle">observed teacher and observer</text>
+<rect class="per" x="20" y="186" width="230" height="86" rx="9"/>
+<text class="t" x="135.0" y="217.0" text-anchor="middle">Methodologist</text>
+<text class="s" x="135.0" y="234.0" text-anchor="middle">[Person, role methodist]</text>
+<text class="s" x="135.0" y="250.0" text-anchor="middle">Academic-Methodological Department</text>
+<rect class="per" x="20" y="292" width="230" height="86" rx="9"/>
+<text class="t" x="135.0" y="323.0" text-anchor="middle">Administrator</text>
+<text class="s" x="135.0" y="340.0" text-anchor="middle">[Person, role admin]</text>
+<text class="s" x="135.0" y="356.0" text-anchor="middle">system administrator</text>
+<rect class="per" x="20" y="398" width="230" height="86" rx="9"/>
+<text class="t" x="135.0" y="429.0" text-anchor="middle">Dean</text>
+<text class="s" x="135.0" y="446.0" text-anchor="middle">[Person, role dean]</text>
+<text class="s" x="135.0" y="462.0" text-anchor="middle">dean or deputy dean of one school</text>
+<rect class="per" x="20" y="504" width="230" height="86" rx="9"/>
+<text class="t" x="135.0" y="535.0" text-anchor="middle">University leadership</text>
+<text class="s" x="135.0" y="552.0" text-anchor="middle">[Person, role leadership]</text>
+<text class="s" x="135.0" y="568.0" text-anchor="middle">rector's office, vice-rectors</text>
+<rect class="sys" x="680" y="250" width="230" height="170" rx="9"/>
+<text class="tw" x="795.0" y="307.0" text-anchor="middle">OpenLesson</text>
+<text class="sw" x="795.0" y="324.0" text-anchor="middle">[Software system]</text>
+<text class="sw" x="795.0" y="340.0" text-anchor="middle">plans, monitors and analyses</text>
+<text class="sw" x="795.0" y="356.0" text-anchor="middle">faculty open lessons</text>
+<text class="sw" x="795.0" y="372.0" text-anchor="middle">in Kazakh, Russian, English</text>
+<rect class="ext" x="1180" y="150" width="240" height="86" rx="9"/>
+<text class="t" x="1300.0" y="181.0" text-anchor="middle">Microsoft Entra ID</text>
+<text class="s" x="1300.0" y="198.0" text-anchor="middle">[External system]</text>
+<text class="s" x="1300.0" y="214.0" text-anchor="middle">university accounts, OIDC</text>
+<rect class="ext" x="1180" y="292" width="240" height="86" rx="9"/>
+<text class="t" x="1300.0" y="323.0" text-anchor="middle">Mail service</text>
+<text class="s" x="1300.0" y="340.0" text-anchor="middle">[External system]</text>
+<text class="s" x="1300.0" y="356.0" text-anchor="middle">Microsoft 365, SMTP or Graph</text>
+<rect class="ext" x="1180" y="434" width="240" height="86" rx="9"/>
+<text class="t" x="1300.0" y="465.0" text-anchor="middle">LLM provider</text>
+<text class="s" x="1300.0" y="482.0" text-anchor="middle">[External system]</text>
+<text class="s" x="1300.0" y="498.0" text-anchor="middle">OpenAI API or local Ollama</text>
+<path class="ar" d="M250,123 H540 C600,123 590,275 640,275 H678" marker-end="url(#ah)"/>
+<rect class="lbg" x="289" y="87" width="212" height="34"/>
+<text class="l" x="395" y="99" text-anchor="middle">uploads materials, checks in,</text>
+<text class="l" x="395" y="114" text-anchor="middle">writes and reads reviews [HTTPS]</text>
+<path class="ar" d="M250,229 H540 C600,229 590,305 640,305 H678" marker-end="url(#ah)"/>
+<rect class="lbg" x="277" y="178" width="237" height="49"/>
+<text class="l" x="395" y="190" text-anchor="middle">imports and approves the schedule,</text>
+<text class="l" x="395" y="205" text-anchor="middle">sets deadlines, confirms attendance,</text>
+<text class="l" x="395" y="220" text-anchor="middle">reads AI summaries [HTTPS]</text>
+<path class="ar" d="M250,335 H540 C600,335 590,335 640,335 H678" marker-end="url(#ah)"/>
+<rect class="lbg" x="286" y="299" width="218" height="34"/>
+<text class="l" x="395" y="311" text-anchor="middle">manages staff, settings, criteria</text>
+<text class="l" x="395" y="326" text-anchor="middle">and the email outbox [HTTPS]</text>
+<path class="ar" d="M250,441 H540 C600,441 590,365 640,365 H678" marker-end="url(#ah)"/>
+<rect class="lbg" x="305" y="405" width="180" height="34"/>
+<text class="l" x="395" y="417" text-anchor="middle">views lessons and analytics</text>
+<text class="l" x="395" y="432" text-anchor="middle">of the own school [HTTPS]</text>
+<path class="ar" d="M250,547 H540 C600,547 590,395 640,395 H678" marker-end="url(#ah)"/>
+<rect class="lbg" x="305" y="511" width="180" height="34"/>
+<text class="l" x="395" y="523" text-anchor="middle">views and exports analytics</text>
+<text class="l" x="395" y="538" text-anchor="middle">of all schools [HTTPS]</text>
+<path class="ar" d="M910,290 H920 C960,290 950,193 990,193 H1178" marker-end="url(#ah)"/>
+<rect class="lbg" x="1036" y="142" width="98" height="34"/>
+<text class="l" x="1085" y="154" text-anchor="middle">signs staff in</text>
+<text class="l" x="1085" y="169" text-anchor="middle">[OIDC, HTTPS]</text>
+<path class="ar" d="M910,335 H920 C960,335 950,335 990,335 H1178" marker-end="url(#ah)"/>
+<rect class="lbg" x="995" y="284" width="180" height="34"/>
+<text class="l" x="1085" y="296" text-anchor="middle">sends reminders, posters,</text>
+<text class="l" x="1085" y="311" text-anchor="middle">notices [SMTP or Graph API]</text>
+<path class="ar" d="M910,380 H920 C960,380 950,477 990,477 H1178" marker-end="url(#ah)"/>
+<rect class="lbg" x="986" y="411" width="199" height="49"/>
+<text class="l" x="1085" y="423" text-anchor="middle">asks for review summaries,</text>
+<text class="l" x="1085" y="438" text-anchor="middle">plan analysis, invitation text</text>
+<text class="l" x="1085" y="453" text-anchor="middle">[HTTPS, JSON]</text>
+<text class="b" x="20" y="644">Legend</text>
+<rect class="per" x="90" y="631" width="30" height="20" rx="4"/>
+<text class="d" x="126" y="644">Person (role)</text>
+<rect class="sys" x="242.39999999999998" y="631" width="30" height="20" rx="4"/>
+<text class="d" x="278.4" y="644">Software system in scope</text>
+<rect class="ext" x="469.59999999999997" y="631" width="30" height="20" rx="4"/>
+<text class="d" x="505.59999999999997" y="644">External system</text>
+<path class="ar" d="M635.5999999999999,640 H671.5999999999999" marker-end="url(#ah)"/><text class="d" x="679.5999999999999" y="644">Relationship: purpose [protocol]</text>
+<text class="s2" x="20" y="675">D2 opens the OpenLesson box into its containers. Source: docs/pa2/tools/draw_context_svg.py</text>
+</svg>

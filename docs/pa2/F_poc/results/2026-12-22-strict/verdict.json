@@ -1,0 +1,31 @@
+{
+  "status": "incomplete",
+  "planned": 18,
+  "produced": 9,
+  "valid_json": 9,
+  "invalid_outputs": [],
+  "statements": 132,
+  "invented_by_rater": {
+    "rater_dana": 0,
+    "rater_amina": 0
+  },
+  "distorted_by_rater": {
+    "rater_dana": 0,
+    "rater_amina": 0
+  },
+  "unrated_by_rater": {
+    "rater_dana": 132,
+    "rater_amina": 132
+  },
+  "precheck": {
+    "invented": 3,
+    "distorted": 12,
+    "rated": 132,
+    "indicates": "fail"
+  },
+  "reasons": [
+    "only 9 of 18 planned outputs were produced",
+    "the two team ratings are not complete"
+  ],
+  "skipped_models": []
+}

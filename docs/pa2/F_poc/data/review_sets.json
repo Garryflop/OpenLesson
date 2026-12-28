@@ -1,0 +1,149 @@
+[
+  {
+    "set_id": "KK",
+    "language": "kk",
+    "note": "Synthetic data written for the PA2 proof of concept. No real person or lesson.",
+    "lesson": {
+      "topic": "Деректер құрылымдары: хэш-кестелер",
+      "discipline": "Алгоритмдер және деректер құрылымдары",
+      "teacher": "Сапарова Айжан Маратқызы",
+      "teacher_position": "Аға оқытушы",
+      "location": "C1.3.305"
+    },
+    "reviews": [
+      {
+        "author": "Асқаров Ерлан Болатұлы",
+        "scores": [5, 5, 4, 5, 5, 4, 4, 5],
+        "strengths": "Сабақтың мақсаттары басында нақты айтылды. Хэш-кестелердегі коллизияларды шешу әдістері тақтада қадамдап түсіндірілді.",
+        "improvements": "Соңғы 10 минутта қорытынды асығыс жасалды, студенттердің сұрақтарына уақыт жетпеді.",
+        "comment": "Kahoot викторинасы студенттерді жақсы белсендірді."
+      },
+      {
+        "author": "Нұрланова Дина Серікқызы",
+        "scores": [4, 4, 5, 5, 4, 3, 3, 4],
+        "strengths": "Топтық жұмыс жақсы ұйымдастырылды: әр топ өз хэш-функциясын құрастырды. Python тіліндегі мысалдар өмірмен байланысты болды.",
+        "improvements": "Артқы қатардағы кейбір студенттер белсенді болмады. Уақыт регламенті сақталмады, сабақ 5 минутқа созылды.",
+        "comment": "Слайдтардағы мәтін тым ұсақ болды."
+      },
+      {
+        "author": "Төлегенов Арман Қайратұлы",
+        "scores": [5, 4, 4, 4, 5, 4, 4, 5],
+        "strengths": "Оқытушы студенттермен жылы қарым-қатынас орнатты. Нақты мысал ретінде университет кітапханасының іздеу жүйесі алынды.",
+        "improvements": "Рефлексия кезеңі болмады, түсінуді тексеру бір ғана сұрақпен шектелді.",
+        "comment": "Келесі жолы үй тапсырмасын нақтырақ түсіндіру ұсынылады."
+      }
+    ],
+    "reference_points": [
+      "S1 goals stated clearly at the start",
+      "S2 collision resolution explained step by step on the board",
+      "S3 Kahoot quiz engaged the students",
+      "S4 group work, each group built its own hash function",
+      "S5 Python examples linked to real life",
+      "S6 warm rapport with students",
+      "S7 university library search system used as an example",
+      "I1 summary rushed in the last 10 minutes, no time for questions",
+      "I2 some back-row students were passive",
+      "I3 timing not kept, lesson ran 5 minutes over",
+      "I4 slide text too small",
+      "I5 no reflection stage, understanding checked with one question",
+      "I6 homework should be explained more clearly"
+    ]
+  },
+  {
+    "set_id": "RU",
+    "language": "ru",
+    "note": "Synthetic data written for the PA2 proof of concept. No real person or lesson.",
+    "lesson": {
+      "topic": "Сегментация рынка",
+      "discipline": "Основы маркетинга",
+      "teacher": "Ильина Ольга Викторовна",
+      "teacher_position": "Ассистент-профессор",
+      "location": "C1.2.243K"
+    },
+    "reviews": [
+      {
+        "author": "Жуматова Алия Ерболовна",
+        "scores": [5, 5, 5, 4, 5, 4, 5, 5],
+        "strengths": "Чёткая структура: теория, кейс, обсуждение. Кейс по сегментации рынка кофеен Астаны был очень удачным.",
+        "improvements": "Мало времени на индивидуальную работу студентов.",
+        "comment": "Хорошо использована доска Miro для групповой работы."
+      },
+      {
+        "author": "Сергеев Павел Андреевич",
+        "scores": [4, 4, 4, 3, 4, 4, 4, 4],
+        "strengths": "Преподаватель задавала открытые вопросы и давала время подумать.",
+        "improvements": "Презентация перегружена текстом, графики плохо видны с последних рядов. Не все студенты были вовлечены в обсуждение.",
+        "comment": "Рекомендую добавить короткий тест в Moodle в конце занятия."
+      },
+      {
+        "author": "Байжанов Тимур Нурланович",
+        "scores": [5, 4, 5, 4, 4, 3, 4, 4],
+        "strengths": "Студенты активно работали в группах по 4 человека. Пример сегментации по возрасту и доходу был понятен.",
+        "improvements": "Итоги занятия не были подведены, рефлексия отсутствовала.",
+        "comment": "В целом занятие полезное и живое."
+      }
+    ],
+    "reference_points": [
+      "S1 clear structure: theory, case, discussion",
+      "S2 case on segmenting the Astana coffee shop market",
+      "S3 Miro board used for group work",
+      "S4 open questions with time to think",
+      "S5 active group work in groups of 4",
+      "S6 clear example of segmentation by age and income",
+      "I1 little time for individual work",
+      "I2 slides overloaded with text, charts hard to see from the back rows",
+      "I3 not all students involved in the discussion",
+      "I4 suggestion: a short Moodle quiz at the end",
+      "I5 no summary of the lesson and no reflection"
+    ]
+  },
+  {
+    "set_id": "EN",
+    "language": "en",
+    "note": "Synthetic data written for the PA2 proof of concept. No real person or lesson.",
+    "lesson": {
+      "topic": "Boundary value analysis",
+      "discipline": "Software Quality Assurance",
+      "teacher": "Omarov Daniyar",
+      "teacher_position": "Senior Lecturer",
+      "location": "C1.1.120"
+    },
+    "reviews": [
+      {
+        "author": "Brown Alexandra",
+        "scores": [5, 5, 4, 5, 4, 5, 5, 5],
+        "strengths": "The learning outcomes were shown on the first slide and revisited at the end. The live demo of writing boundary tests in pytest was clear.",
+        "improvements": "The pace of the demo was too fast for some students.",
+        "comment": "Good use of the GitHub Classroom repository for the exercise."
+      },
+      {
+        "author": "Kassymova Zhanna",
+        "scores": [4, 5, 3, 4, 3, 4, 4, 4],
+        "strengths": "A well-structured lesson with a clear transition from theory to practice.",
+        "improvements": "Mostly lecture-style, with little interaction until the last 15 minutes. Some students in the back were using their phones.",
+        "comment": "Consider a pair-testing activity."
+      },
+      {
+        "author": "Lee Michael",
+        "scores": [5, 4, 4, 5, 4, 4, 3, 4],
+        "strengths": "Real bug examples from a banking app made the topic relevant. Students asked many questions.",
+        "improvements": "The lesson ran 7 minutes over time. The exit ticket was announced but not done.",
+        "comment": "Overall a strong lesson."
+      }
+    ],
+    "reference_points": [
+      "S1 learning outcomes shown on the first slide and revisited at the end",
+      "S2 clear live demo of boundary tests in pytest",
+      "S3 GitHub Classroom repository used for the exercise",
+      "S4 well structured, clear transition from theory to practice",
+      "S5 real bug examples from a banking app",
+      "S6 students asked many questions",
+      "I1 demo pace too fast for some students",
+      "I2 mostly lecture-style, little interaction until the last 15 minutes",
+      "I3 some students in the back used phones",
+      "I4 suggestion: a pair-testing activity",
+      "I5 lesson ran 7 minutes over time",
+      "I6 exit ticket announced but not done"
+    ]
+  }
+]
