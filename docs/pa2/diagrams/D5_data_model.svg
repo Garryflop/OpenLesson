@@ -1,0 +1,599 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1550 1360" role="img" aria-label="D5. Data model of OpenLesson, entity-relationship diagram">
+<defs><style>
+text{font-family:Onest,"Segoe UI",Arial,sans-serif}
+.h1{font-size:20px;font-weight:700;fill:#12344f}
+.sub{font-size:12.5px;fill:#475569}
+.ent{fill:#ffffff;stroke:#185a80;stroke-width:1.3}
+.hub{fill:#ffffff;stroke:#12344f;stroke-width:2.4}
+.ai{fill:#fffbeb;stroke:#d97706;stroke-width:2.2}
+.eh{fill:#d6eaf5}
+.en{font-size:12.5px;font-weight:700;fill:#12344f}
+.tn{font-size:10px;fill:#475569;font-style:italic}
+.sep{stroke:#e2e8f0;stroke-width:1}
+.cn{font-size:11px;fill:#1f2937}
+.cnk{font-size:11px;fill:#12344f;font-weight:700;text-decoration:underline}
+.ct{font-size:10.5px;fill:#64748b}
+.ck{font-size:10px;font-weight:700;fill:#1e6e99}
+.rl{stroke:#334155;stroke-width:1.3;fill:none}
+.rd{stroke:#334155;stroke-width:1.3;stroke-dasharray:6 4}
+.rc{fill:#ffffff;stroke:#334155;stroke-width:1.3}
+.rlab{font-size:10.5px;fill:#185a80;font-weight:600}
+.lbg{fill:#ffffff}
+.note{font-size:10.5px;fill:#475569}
+.b{font-size:13px;font-weight:700;fill:#12344f}
+.d{font-size:11.5px;fill:#1f2937}
+.s{font-size:11px;fill:#475569}
+</style></defs>
+<rect x="0" y="0" width="1550" height="1360" fill="#ffffff"/>
+<text class="h1" x="20" y="30">D5. Data model of OpenLesson</text>
+<text class="sub" x="20" y="50">Notation: entity-relationship diagram, crow's foot. Entity names are the SQLAlchemy classes of backend/app/models.py, with the table name on the right of each header.</text>
+<path class="rl" d="M250,120 L470,120" fill="none"/>
+<line class="rl" x1="257.0" y1="126.0" x2="257.0" y2="114.0"/>
+<circle class="rc" cx="267.0" cy="120.0" r="4.5"/>
+<line class="rl" x1="458.0" y1="120.0" x2="470.0" y2="127.0"/>
+<line class="rl" x1="458.0" y1="120.0" x2="470.0" y2="120.0"/>
+<line class="rl" x1="458.0" y1="120.0" x2="470.0" y2="113.0"/>
+<circle class="rc" cx="452.0" cy="120.0" r="4.5"/>
+<path class="rl" d="M135,200 L135,260" fill="none"/>
+<line class="rl" x1="129.0" y1="207.0" x2="141.0" y2="207.0"/>
+<circle class="rc" cx="135.0" cy="217.0" r="4.5"/>
+<line class="rl" x1="135.0" y1="248.0" x2="128.0" y2="260.0"/>
+<line class="rl" x1="135.0" y1="248.0" x2="135.0" y2="260.0"/>
+<line class="rl" x1="135.0" y1="248.0" x2="142.0" y2="260.0"/>
+<circle class="rc" cx="135.0" cy="242.0" r="4.5"/>
+<path class="rl" d="M500,164 L500,330 L250,330" fill="none"/>
+<line class="rl" x1="494.0" y1="171.0" x2="506.0" y2="171.0"/>
+<circle class="rc" cx="500.0" cy="181.0" r="4.5"/>
+<line class="rl" x1="262.0" y1="330.0" x2="250.0" y2="323.0"/>
+<line class="rl" x1="262.0" y1="330.0" x2="250.0" y2="330.0"/>
+<line class="rl" x1="262.0" y1="330.0" x2="250.0" y2="337.0"/>
+<circle class="rc" cx="268.0" cy="330.0" r="4.5"/>
+<path class="rl" d="M690,130 L830,130 L830,405 L860,405" fill="none"/>
+<line class="rl" x1="697.0" y1="136.0" x2="697.0" y2="124.0"/>
+<circle class="rc" cx="707.0" cy="130.0" r="4.5"/>
+<line class="rl" x1="848.0" y1="405.0" x2="860.0" y2="412.0"/>
+<line class="rl" x1="848.0" y1="405.0" x2="860.0" y2="405.0"/>
+<line class="rl" x1="848.0" y1="405.0" x2="860.0" y2="398.0"/>
+<circle class="rc" cx="842.0" cy="405.0" r="4.5"/>
+<path class="rl" d="M250,420 L860,420" fill="none"/>
+<line class="rl" x1="257.0" y1="426.0" x2="257.0" y2="414.0"/>
+<line class="rl" x1="262.0" y1="426.0" x2="262.0" y2="414.0"/>
+<line class="rl" x1="848.0" y1="420.0" x2="860.0" y2="427.0"/>
+<line class="rl" x1="848.0" y1="420.0" x2="860.0" y2="420.0"/>
+<line class="rl" x1="848.0" y1="420.0" x2="860.0" y2="413.0"/>
+<circle class="rc" cx="842.0" cy="420.0" r="4.5"/>
+<path class="rl" d="M980,164 L980,210" fill="none"/>
+<line class="rl" x1="974.0" y1="171.0" x2="986.0" y2="171.0"/>
+<line class="rl" x1="974.0" y1="176.0" x2="986.0" y2="176.0"/>
+<line class="rl" x1="980.0" y1="198.0" x2="973.0" y2="210.0"/>
+<line class="rl" x1="980.0" y1="198.0" x2="980.0" y2="210.0"/>
+<line class="rl" x1="980.0" y1="198.0" x2="987.0" y2="210.0"/>
+<circle class="rc" cx="980.0" cy="192.0" r="4.5"/>
+<path class="rl" d="M980,330 L980,390" fill="none"/>
+<line class="rl" x1="974.0" y1="337.0" x2="986.0" y2="337.0"/>
+<line class="rl" x1="974.0" y1="342.0" x2="986.0" y2="342.0"/>
+<line class="rl" x1="980.0" y1="378.0" x2="973.0" y2="390.0"/>
+<line class="rl" x1="980.0" y1="378.0" x2="980.0" y2="390.0"/>
+<line class="rl" x1="980.0" y1="378.0" x2="987.0" y2="390.0"/>
+<circle class="rc" cx="980.0" cy="372.0" r="4.5"/>
+<path class="rl" d="M1410,200 L1410,410 L1100,410" fill="none"/>
+<line class="rl" x1="1404.0" y1="207.0" x2="1416.0" y2="207.0"/>
+<circle class="rc" cx="1410.0" cy="217.0" r="4.5"/>
+<line class="rl" x1="1112.0" y1="410.0" x2="1100.0" y2="403.0"/>
+<line class="rl" x1="1112.0" y1="410.0" x2="1100.0" y2="410.0"/>
+<line class="rl" x1="1112.0" y1="410.0" x2="1100.0" y2="417.0"/>
+<circle class="rc" cx="1118.0" cy="410.0" r="4.5"/>
+<path class="rl" d="M235,434 L235,530 L470,530" fill="none"/>
+<line class="rl" x1="229.0" y1="441.0" x2="241.0" y2="441.0"/>
+<line class="rl" x1="229.0" y1="446.0" x2="241.0" y2="446.0"/>
+<line class="rl" x1="458.0" y1="530.0" x2="470.0" y2="537.0"/>
+<line class="rl" x1="458.0" y1="530.0" x2="470.0" y2="530.0"/>
+<line class="rl" x1="458.0" y1="530.0" x2="470.0" y2="523.0"/>
+<circle class="rc" cx="452.0" cy="530.0" r="4.5"/>
+<path class="rl" d="M205,434 L205,680 L470,680" fill="none"/>
+<line class="rl" x1="199.0" y1="441.0" x2="211.0" y2="441.0"/>
+<line class="rl" x1="199.0" y1="446.0" x2="211.0" y2="446.0"/>
+<line class="rl" x1="458.0" y1="680.0" x2="470.0" y2="687.0"/>
+<line class="rl" x1="458.0" y1="680.0" x2="470.0" y2="680.0"/>
+<line class="rl" x1="458.0" y1="680.0" x2="470.0" y2="673.0"/>
+<circle class="rc" cx="452.0" cy="680.0" r="4.5"/>
+<path class="rl" d="M175,434 L175,830 L470,830" fill="none"/>
+<line class="rl" x1="169.0" y1="441.0" x2="181.0" y2="441.0"/>
+<circle class="rc" cx="175.0" cy="451.0" r="4.5"/>
+<line class="rl" x1="458.0" y1="830.0" x2="470.0" y2="837.0"/>
+<line class="rl" x1="458.0" y1="830.0" x2="470.0" y2="830.0"/>
+<line class="rl" x1="458.0" y1="830.0" x2="470.0" y2="823.0"/>
+<circle class="rc" cx="452.0" cy="830.0" r="4.5"/>
+<path class="rl" d="M145,434 L145,985 L470,985" fill="none"/>
+<line class="rl" x1="139.0" y1="441.0" x2="151.0" y2="441.0"/>
+<line class="rl" x1="139.0" y1="446.0" x2="151.0" y2="446.0"/>
+<line class="rl" x1="458.0" y1="985.0" x2="470.0" y2="992.0"/>
+<line class="rl" x1="458.0" y1="985.0" x2="470.0" y2="985.0"/>
+<line class="rl" x1="458.0" y1="985.0" x2="470.0" y2="978.0"/>
+<circle class="rc" cx="452.0" cy="985.0" r="4.5"/>
+<path class="rl" d="M115,434 L115,1180 L470,1180" fill="none"/>
+<line class="rl" x1="109.0" y1="441.0" x2="121.0" y2="441.0"/>
+<line class="rl" x1="109.0" y1="446.0" x2="121.0" y2="446.0"/>
+<line class="rl" x1="458.0" y1="1180.0" x2="470.0" y2="1187.0"/>
+<line class="rl" x1="458.0" y1="1180.0" x2="470.0" y2="1180.0"/>
+<line class="rl" x1="458.0" y1="1180.0" x2="470.0" y2="1173.0"/>
+<circle class="rc" cx="452.0" cy="1180.0" r="4.5"/>
+<path class="rl" d="M860,530 L690,530" fill="none"/>
+<line class="rl" x1="853.0" y1="524.0" x2="853.0" y2="536.0"/>
+<line class="rl" x1="848.0" y1="524.0" x2="848.0" y2="536.0"/>
+<line class="rl" x1="702.0" y1="530.0" x2="690.0" y2="523.0"/>
+<line class="rl" x1="702.0" y1="530.0" x2="690.0" y2="530.0"/>
+<line class="rl" x1="702.0" y1="530.0" x2="690.0" y2="537.0"/>
+<circle class="rc" cx="708.0" cy="530.0" r="4.5"/>
+<path class="rl" d="M860,560 L760,560 L760,680 L690,680" fill="none"/>
+<line class="rl" x1="853.0" y1="554.0" x2="853.0" y2="566.0"/>
+<circle class="rc" cx="843.0" cy="560.0" r="4.5"/>
+<line class="rl" x1="702.0" y1="680.0" x2="690.0" y2="673.0"/>
+<line class="rl" x1="702.0" y1="680.0" x2="690.0" y2="680.0"/>
+<line class="rl" x1="702.0" y1="680.0" x2="690.0" y2="687.0"/>
+<circle class="rc" cx="708.0" cy="680.0" r="4.5"/>
+<path class="rl" d="M860,585 L790,585 L790,830 L690,830" fill="none"/>
+<line class="rl" x1="853.0" y1="579.0" x2="853.0" y2="591.0"/>
+<circle class="rc" cx="843.0" cy="585.0" r="4.5"/>
+<line class="rl" x1="702.0" y1="830.0" x2="690.0" y2="823.0"/>
+<line class="rl" x1="702.0" y1="830.0" x2="690.0" y2="830.0"/>
+<line class="rl" x1="702.0" y1="830.0" x2="690.0" y2="837.0"/>
+<circle class="rc" cx="708.0" cy="830.0" r="4.5"/>
+<path class="rl" d="M860,610 L820,610 L820,975 L690,975" fill="none"/>
+<line class="rl" x1="853.0" y1="604.0" x2="853.0" y2="616.0"/>
+<line class="rl" x1="848.0" y1="604.0" x2="848.0" y2="616.0"/>
+<line class="rl" x1="702.0" y1="975.0" x2="690.0" y2="968.0"/>
+<line class="rl" x1="702.0" y1="975.0" x2="690.0" y2="975.0"/>
+<line class="rl" x1="702.0" y1="975.0" x2="690.0" y2="982.0"/>
+<circle class="rc" cx="708.0" cy="975.0" r="4.5"/>
+<path class="rl" d="M980,636 L980,690" fill="none"/>
+<line class="rl" x1="974.0" y1="643.0" x2="986.0" y2="643.0"/>
+<line class="rl" x1="974.0" y1="648.0" x2="986.0" y2="648.0"/>
+<line class="rl" x1="980.0" y1="678.0" x2="973.0" y2="690.0"/>
+<line class="rl" x1="980.0" y1="678.0" x2="980.0" y2="690.0"/>
+<line class="rl" x1="980.0" y1="678.0" x2="987.0" y2="690.0"/>
+<circle class="rc" cx="980.0" cy="672.0" r="4.5"/>
+<path class="rl" d="M580,1096 L580,1135" fill="none"/>
+<line class="rl" x1="574.0" y1="1103.0" x2="586.0" y2="1103.0"/>
+<line class="rl" x1="574.0" y1="1108.0" x2="586.0" y2="1108.0"/>
+<line class="rl" x1="580.0" y1="1123.0" x2="573.0" y2="1135.0"/>
+<line class="rl" x1="580.0" y1="1123.0" x2="580.0" y2="1135.0"/>
+<line class="rl" x1="580.0" y1="1123.0" x2="587.0" y2="1135.0"/>
+<circle class="rc" cx="580.0" cy="1117.0" r="4.5"/>
+<path class="rd" d="M860,1060 L690,1060" fill="none"/>
+<path class="rl" d="M1100,510 L1290,510" fill="none"/>
+<line class="rl" x1="1107.0" y1="516.0" x2="1107.0" y2="504.0"/>
+<line class="rl" x1="1112.0" y1="516.0" x2="1112.0" y2="504.0"/>
+<line class="rl" x1="1278.0" y1="510.0" x2="1290.0" y2="517.0"/>
+<line class="rl" x1="1278.0" y1="510.0" x2="1290.0" y2="510.0"/>
+<line class="rl" x1="1278.0" y1="510.0" x2="1290.0" y2="503.0"/>
+<circle class="rc" cx="1272.0" cy="510.0" r="4.5"/>
+<path class="rl" d="M1100,625 L1290,625" fill="none"/>
+<line class="rl" x1="1107.0" y1="631.0" x2="1107.0" y2="619.0"/>
+<line class="rl" x1="1112.0" y1="631.0" x2="1112.0" y2="619.0"/>
+<line class="rl" x1="1278.0" y1="625.0" x2="1290.0" y2="632.0"/>
+<line class="rl" x1="1278.0" y1="625.0" x2="1290.0" y2="625.0"/>
+<line class="rl" x1="1278.0" y1="625.0" x2="1290.0" y2="618.0"/>
+<circle class="rc" cx="1272.0" cy="625.0" r="4.5"/>
+<rect class="ent" x="20" y="80" width="230" height="120" rx="5"/>
+<path class="eh" d="M20,106 V85 a5,5 0 0 1 5,-5 H245 a5,5 0 0 1 5,5 V106 Z"/>
+<text class="en" x="28" y="97">School</text>
+<text class="tn" x="242" y="97" text-anchor="end">schools</text>
+<text class="cnk" x="28" y="119">id</text>
+<text class="ct" x="167" y="119">int</text>
+<text class="ck" x="242" y="119" text-anchor="end">PK</text>
+<line class="sep" x1="20" y1="124" x2="250" y2="124"/>
+<text class="cn" x="28" y="137">name</text>
+<text class="ct" x="167" y="137">str</text>
+<text class="ck" x="242" y="137" text-anchor="end">UK</text>
+<line class="sep" x1="20" y1="142" x2="250" y2="142"/>
+<text class="cn" x="28" y="155">short_name</text>
+<text class="ct" x="167" y="155">str</text>
+<line class="sep" x1="20" y1="160" x2="250" y2="160"/>
+<text class="cn" x="28" y="173">name_kz</text>
+<text class="ct" x="167" y="173">str</text>
+<line class="sep" x1="20" y1="178" x2="250" y2="178"/>
+<text class="cn" x="28" y="191">name_en</text>
+<text class="ct" x="167" y="191">str</text>
+<rect class="ent" x="20" y="260" width="230" height="174" rx="5"/>
+<path class="eh" d="M20,286 V265 a5,5 0 0 1 5,-5 H245 a5,5 0 0 1 5,5 V286 Z"/>
+<text class="en" x="28" y="277">User</text>
+<text class="tn" x="242" y="277" text-anchor="end">users</text>
+<text class="cnk" x="28" y="299">id</text>
+<text class="ct" x="167" y="299">int</text>
+<text class="ck" x="242" y="299" text-anchor="end">PK</text>
+<line class="sep" x1="20" y1="304" x2="250" y2="304"/>
+<text class="cn" x="28" y="317">email</text>
+<text class="ct" x="167" y="317">str</text>
+<text class="ck" x="242" y="317" text-anchor="end">UK</text>
+<line class="sep" x1="20" y1="322" x2="250" y2="322"/>
+<text class="cn" x="28" y="335">full_name</text>
+<text class="ct" x="167" y="335">str</text>
+<line class="sep" x1="20" y1="340" x2="250" y2="340"/>
+<text class="cn" x="28" y="353">roles</text>
+<text class="ct" x="167" y="353">json</text>
+<line class="sep" x1="20" y1="358" x2="250" y2="358"/>
+<text class="cn" x="28" y="371">language</text>
+<text class="ct" x="167" y="371">str</text>
+<line class="sep" x1="20" y1="376" x2="250" y2="376"/>
+<text class="cn" x="28" y="389">department_id</text>
+<text class="ct" x="167" y="389">int</text>
+<text class="ck" x="242" y="389" text-anchor="end">FK</text>
+<line class="sep" x1="20" y1="394" x2="250" y2="394"/>
+<text class="cn" x="28" y="407">managed_school_id</text>
+<text class="ct" x="167" y="407">int</text>
+<text class="ck" x="242" y="407" text-anchor="end">FK</text>
+<line class="sep" x1="20" y1="412" x2="250" y2="412"/>
+<text class="cn" x="28" y="425">oidc_subject</text>
+<text class="ct" x="167" y="425">str</text>
+<rect class="ent" x="470" y="80" width="220" height="84" rx="5"/>
+<path class="eh" d="M470,106 V85 a5,5 0 0 1 5,-5 H685 a5,5 0 0 1 5,5 V106 Z"/>
+<text class="en" x="478" y="97">Department</text>
+<text class="tn" x="682" y="97" text-anchor="end">departments</text>
+<text class="cnk" x="478" y="119">id</text>
+<text class="ct" x="611" y="119">int</text>
+<text class="ck" x="682" y="119" text-anchor="end">PK</text>
+<line class="sep" x1="470" y1="124" x2="690" y2="124"/>
+<text class="cn" x="478" y="137">name</text>
+<text class="ct" x="611" y="137">str</text>
+<line class="sep" x1="470" y1="142" x2="690" y2="142"/>
+<text class="cn" x="478" y="155">school_id</text>
+<text class="ct" x="611" y="155">int</text>
+<text class="ck" x="682" y="155" text-anchor="end">FK</text>
+<rect class="ent" x="470" y="470" width="220" height="120" rx="5"/>
+<path class="eh" d="M470,496 V475 a5,5 0 0 1 5,-5 H685 a5,5 0 0 1 5,5 V496 Z"/>
+<text class="en" x="478" y="487">Attendance</text>
+<text class="tn" x="682" y="487" text-anchor="end">attendances</text>
+<text class="cnk" x="478" y="509">id</text>
+<text class="ct" x="611" y="509">int</text>
+<text class="ck" x="682" y="509" text-anchor="end">PK</text>
+<line class="sep" x1="470" y1="514" x2="690" y2="514"/>
+<text class="cn" x="478" y="527">lesson_id</text>
+<text class="ct" x="611" y="527">int</text>
+<text class="ck" x="682" y="527" text-anchor="end">FK</text>
+<line class="sep" x1="470" y1="532" x2="690" y2="532"/>
+<text class="cn" x="478" y="545">user_id</text>
+<text class="ct" x="611" y="545">int</text>
+<text class="ck" x="682" y="545" text-anchor="end">FK</text>
+<line class="sep" x1="470" y1="550" x2="690" y2="550"/>
+<text class="cn" x="478" y="563">source</text>
+<text class="ct" x="611" y="563">str</text>
+<line class="sep" x1="470" y1="568" x2="690" y2="568"/>
+<text class="cn" x="478" y="581">status</text>
+<text class="ct" x="611" y="581">str</text>
+<rect class="ent" x="470" y="620" width="220" height="120" rx="5"/>
+<path class="eh" d="M470,646 V625 a5,5 0 0 1 5,-5 H685 a5,5 0 0 1 5,5 V646 Z"/>
+<text class="en" x="478" y="637">Notification</text>
+<text class="tn" x="682" y="637" text-anchor="end">notifications</text>
+<text class="cnk" x="478" y="659">id</text>
+<text class="ct" x="611" y="659">int</text>
+<text class="ck" x="682" y="659" text-anchor="end">PK</text>
+<line class="sep" x1="470" y1="664" x2="690" y2="664"/>
+<text class="cn" x="478" y="677">user_id</text>
+<text class="ct" x="611" y="677">int</text>
+<text class="ck" x="682" y="677" text-anchor="end">FK</text>
+<line class="sep" x1="470" y1="682" x2="690" y2="682"/>
+<text class="cn" x="478" y="695">lesson_id</text>
+<text class="ct" x="611" y="695">int</text>
+<text class="ck" x="682" y="695" text-anchor="end">FK</text>
+<line class="sep" x1="470" y1="700" x2="690" y2="700"/>
+<text class="cn" x="478" y="713">kind</text>
+<text class="ct" x="611" y="713">str</text>
+<line class="sep" x1="470" y1="718" x2="690" y2="718"/>
+<text class="cn" x="478" y="731">read_at</text>
+<text class="ct" x="611" y="731">datetime</text>
+<rect class="ent" x="470" y="770" width="220" height="138" rx="5"/>
+<path class="eh" d="M470,796 V775 a5,5 0 0 1 5,-5 H685 a5,5 0 0 1 5,5 V796 Z"/>
+<text class="en" x="478" y="787">EmailMessage</text>
+<text class="tn" x="682" y="787" text-anchor="end">email_messages</text>
+<text class="cnk" x="478" y="809">id</text>
+<text class="ct" x="611" y="809">int</text>
+<text class="ck" x="682" y="809" text-anchor="end">PK</text>
+<line class="sep" x1="470" y1="814" x2="690" y2="814"/>
+<text class="cn" x="478" y="827">to_user_id</text>
+<text class="ct" x="611" y="827">int</text>
+<text class="ck" x="682" y="827" text-anchor="end">FK</text>
+<line class="sep" x1="470" y1="832" x2="690" y2="832"/>
+<text class="cn" x="478" y="845">lesson_id</text>
+<text class="ct" x="611" y="845">int</text>
+<text class="ck" x="682" y="845" text-anchor="end">FK</text>
+<line class="sep" x1="470" y1="850" x2="690" y2="850"/>
+<text class="cn" x="478" y="863">kind</text>
+<text class="ct" x="611" y="863">str</text>
+<line class="sep" x1="470" y1="868" x2="690" y2="868"/>
+<text class="cn" x="478" y="881">status</text>
+<text class="ct" x="611" y="881">str</text>
+<line class="sep" x1="470" y1="886" x2="690" y2="886"/>
+<text class="cn" x="478" y="899">attempts</text>
+<text class="ct" x="611" y="899">int</text>
+<rect class="ent" x="470" y="940" width="220" height="156" rx="5"/>
+<path class="eh" d="M470,966 V945 a5,5 0 0 1 5,-5 H685 a5,5 0 0 1 5,5 V966 Z"/>
+<text class="en" x="478" y="957">Feedback</text>
+<text class="tn" x="682" y="957" text-anchor="end">feedbacks</text>
+<text class="cnk" x="478" y="979">id</text>
+<text class="ct" x="611" y="979">int</text>
+<text class="ck" x="682" y="979" text-anchor="end">PK</text>
+<line class="sep" x1="470" y1="984" x2="690" y2="984"/>
+<text class="cn" x="478" y="997">lesson_id</text>
+<text class="ct" x="611" y="997">int</text>
+<text class="ck" x="682" y="997" text-anchor="end">FK</text>
+<line class="sep" x1="470" y1="1002" x2="690" y2="1002"/>
+<text class="cn" x="478" y="1015">author_id</text>
+<text class="ct" x="611" y="1015">int</text>
+<text class="ck" x="682" y="1015" text-anchor="end">FK</text>
+<line class="sep" x1="470" y1="1020" x2="690" y2="1020"/>
+<text class="cn" x="478" y="1033">status</text>
+<text class="ct" x="611" y="1033">str</text>
+<line class="sep" x1="470" y1="1038" x2="690" y2="1038"/>
+<text class="cn" x="478" y="1051">scores</text>
+<text class="ct" x="611" y="1051">json</text>
+<line class="sep" x1="470" y1="1056" x2="690" y2="1056"/>
+<text class="cn" x="478" y="1069">strengths</text>
+<text class="ct" x="611" y="1069">text</text>
+<line class="sep" x1="470" y1="1074" x2="690" y2="1074"/>
+<text class="cn" x="478" y="1087">improvements</text>
+<text class="ct" x="611" y="1087">text</text>
+<rect class="ent" x="470" y="1135" width="220" height="102" rx="5"/>
+<path class="eh" d="M470,1161 V1140 a5,5 0 0 1 5,-5 H685 a5,5 0 0 1 5,5 V1161 Z"/>
+<text class="en" x="478" y="1152">FeedbackReply</text>
+<text class="tn" x="682" y="1152" text-anchor="end">feedback_replies</text>
+<text class="cnk" x="478" y="1174">id</text>
+<text class="ct" x="611" y="1174">int</text>
+<text class="ck" x="682" y="1174" text-anchor="end">PK</text>
+<line class="sep" x1="470" y1="1179" x2="690" y2="1179"/>
+<text class="cn" x="478" y="1192">feedback_id</text>
+<text class="ct" x="611" y="1192">int</text>
+<text class="ck" x="682" y="1192" text-anchor="end">FK</text>
+<line class="sep" x1="470" y1="1197" x2="690" y2="1197"/>
+<text class="cn" x="478" y="1210">author_id</text>
+<text class="ct" x="611" y="1210">int</text>
+<text class="ck" x="682" y="1210" text-anchor="end">FK</text>
+<line class="sep" x1="470" y1="1215" x2="690" y2="1215"/>
+<text class="cn" x="478" y="1228">text</text>
+<text class="ct" x="611" y="1228">text</text>
+<rect class="ent" x="860" y="80" width="240" height="84" rx="5"/>
+<path class="eh" d="M860,106 V85 a5,5 0 0 1 5,-5 H1095 a5,5 0 0 1 5,5 V106 Z"/>
+<text class="en" x="868" y="97">AcademicYear</text>
+<text class="tn" x="1092" y="97" text-anchor="end">academic_years</text>
+<text class="cnk" x="868" y="119">id</text>
+<text class="ct" x="1014" y="119">int</text>
+<text class="ck" x="1092" y="119" text-anchor="end">PK</text>
+<line class="sep" x1="860" y1="124" x2="1100" y2="124"/>
+<text class="cn" x="868" y="137">name</text>
+<text class="ct" x="1014" y="137">str</text>
+<text class="ck" x="1092" y="137" text-anchor="end">UK</text>
+<line class="sep" x1="860" y1="142" x2="1100" y2="142"/>
+<text class="cn" x="868" y="155">is_current</text>
+<text class="ct" x="1014" y="155">bool</text>
+<rect class="ent" x="860" y="210" width="240" height="120" rx="5"/>
+<path class="eh" d="M860,236 V215 a5,5 0 0 1 5,-5 H1095 a5,5 0 0 1 5,5 V236 Z"/>
+<text class="en" x="868" y="227">Trimester</text>
+<text class="tn" x="1092" y="227" text-anchor="end">trimesters</text>
+<text class="cnk" x="868" y="249">id</text>
+<text class="ct" x="1014" y="249">int</text>
+<text class="ck" x="1092" y="249" text-anchor="end">PK</text>
+<line class="sep" x1="860" y1="254" x2="1100" y2="254"/>
+<text class="cn" x="868" y="267">year_id</text>
+<text class="ct" x="1014" y="267">int</text>
+<text class="ck" x="1092" y="267" text-anchor="end">FK</text>
+<line class="sep" x1="860" y1="272" x2="1100" y2="272"/>
+<text class="cn" x="868" y="285">number</text>
+<text class="ct" x="1014" y="285">int</text>
+<line class="sep" x1="860" y1="290" x2="1100" y2="290"/>
+<text class="cn" x="868" y="303">status</text>
+<text class="ct" x="1014" y="303">str</text>
+<line class="sep" x1="860" y1="308" x2="1100" y2="308"/>
+<text class="cn" x="868" y="321">approved_by_id</text>
+<text class="ct" x="1014" y="321">int</text>
+<text class="ck" x="1092" y="321" text-anchor="end">FK</text>
+<rect class="hub" x="860" y="390" width="240" height="246" rx="5"/>
+<path class="eh" d="M860,416 V395 a5,5 0 0 1 5,-5 H1095 a5,5 0 0 1 5,5 V416 Z"/>
+<text class="en" x="868" y="407">OpenLesson</text>
+<text class="tn" x="1092" y="407" text-anchor="end">open_lessons</text>
+<text class="cnk" x="868" y="429">id</text>
+<text class="ct" x="1014" y="429">int</text>
+<text class="ck" x="1092" y="429" text-anchor="end">PK</text>
+<line class="sep" x1="860" y1="434" x2="1100" y2="434"/>
+<text class="cn" x="868" y="447">trimester_id</text>
+<text class="ct" x="1014" y="447">int</text>
+<text class="ck" x="1092" y="447" text-anchor="end">FK</text>
+<line class="sep" x1="860" y1="452" x2="1100" y2="452"/>
+<text class="cn" x="868" y="465">teacher_id</text>
+<text class="ct" x="1014" y="465">int</text>
+<text class="ck" x="1092" y="465" text-anchor="end">FK</text>
+<line class="sep" x1="860" y1="470" x2="1100" y2="470"/>
+<text class="cn" x="868" y="483">department_id</text>
+<text class="ct" x="1014" y="483">int</text>
+<text class="ck" x="1092" y="483" text-anchor="end">FK</text>
+<line class="sep" x1="860" y1="488" x2="1100" y2="488"/>
+<text class="cn" x="868" y="501">location_id</text>
+<text class="ct" x="1014" y="501">int</text>
+<text class="ck" x="1092" y="501" text-anchor="end">FK</text>
+<line class="sep" x1="860" y1="506" x2="1100" y2="506"/>
+<text class="cn" x="868" y="519">topic</text>
+<text class="ct" x="1014" y="519">str</text>
+<line class="sep" x1="860" y1="524" x2="1100" y2="524"/>
+<text class="cn" x="868" y="537">date</text>
+<text class="ct" x="1014" y="537">date</text>
+<line class="sep" x1="860" y1="542" x2="1100" y2="542"/>
+<text class="cn" x="868" y="555">status</text>
+<text class="ct" x="1014" y="555">str</text>
+<line class="sep" x1="860" y1="560" x2="1100" y2="560"/>
+<text class="cn" x="868" y="573">materials_deadline</text>
+<text class="ct" x="1014" y="573">datetime</text>
+<line class="sep" x1="860" y1="578" x2="1100" y2="578"/>
+<text class="cn" x="868" y="591">qr_token</text>
+<text class="ct" x="1014" y="591">str</text>
+<text class="ck" x="1092" y="591" text-anchor="end">UK</text>
+<line class="sep" x1="860" y1="596" x2="1100" y2="596"/>
+<text class="cn" x="868" y="609">feedback_due_at</text>
+<text class="ct" x="1014" y="609">datetime</text>
+<line class="sep" x1="860" y1="614" x2="1100" y2="614"/>
+<text class="cn" x="868" y="627">poster_png</text>
+<text class="ct" x="1014" y="627">str</text>
+<rect class="ai" x="860" y="690" width="240" height="138" rx="5"/>
+<path class="eh" d="M860,716 V695 a5,5 0 0 1 5,-5 H1095 a5,5 0 0 1 5,5 V716 Z"/>
+<text class="en" x="868" y="707">AIAnalysis</text>
+<text class="tn" x="1092" y="707" text-anchor="end">ai_analyses</text>
+<text class="cnk" x="868" y="729">id</text>
+<text class="ct" x="1014" y="729">int</text>
+<text class="ck" x="1092" y="729" text-anchor="end">PK</text>
+<line class="sep" x1="860" y1="734" x2="1100" y2="734"/>
+<text class="cn" x="868" y="747">lesson_id</text>
+<text class="ct" x="1014" y="747">int</text>
+<text class="ck" x="1092" y="747" text-anchor="end">FK</text>
+<line class="sep" x1="860" y1="752" x2="1100" y2="752"/>
+<text class="cn" x="868" y="765">kind</text>
+<text class="ct" x="1014" y="765">str</text>
+<line class="sep" x1="860" y1="770" x2="1100" y2="770"/>
+<text class="cn" x="868" y="783">provider</text>
+<text class="ct" x="1014" y="783">str</text>
+<line class="sep" x1="860" y1="788" x2="1100" y2="788"/>
+<text class="cn" x="868" y="801">status</text>
+<text class="ct" x="1014" y="801">str</text>
+<line class="sep" x1="860" y1="806" x2="1100" y2="806"/>
+<text class="cn" x="868" y="819">result</text>
+<text class="ct" x="1014" y="819">json</text>
+<rect class="ent" x="860" y="960" width="240" height="138" rx="5"/>
+<path class="eh" d="M860,986 V965 a5,5 0 0 1 5,-5 H1095 a5,5 0 0 1 5,5 V986 Z"/>
+<text class="en" x="868" y="977">FeedbackCriterion</text>
+<text class="tn" x="1092" y="977" text-anchor="end">feedback_criteria</text>
+<text class="cnk" x="868" y="999">id</text>
+<text class="ct" x="1014" y="999">int</text>
+<text class="ck" x="1092" y="999" text-anchor="end">PK</text>
+<line class="sep" x1="860" y1="1004" x2="1100" y2="1004"/>
+<text class="cn" x="868" y="1017">title</text>
+<text class="ct" x="1014" y="1017">str</text>
+<line class="sep" x1="860" y1="1022" x2="1100" y2="1022"/>
+<text class="cn" x="868" y="1035">title_en</text>
+<text class="ct" x="1014" y="1035">str</text>
+<line class="sep" x1="860" y1="1040" x2="1100" y2="1040"/>
+<text class="cn" x="868" y="1053">title_kk</text>
+<text class="ct" x="1014" y="1053">str</text>
+<line class="sep" x1="860" y1="1058" x2="1100" y2="1058"/>
+<text class="cn" x="868" y="1071">order</text>
+<text class="ct" x="1014" y="1071">int</text>
+<line class="sep" x1="860" y1="1076" x2="1100" y2="1076"/>
+<text class="cn" x="868" y="1089">is_active</text>
+<text class="ct" x="1014" y="1089">bool</text>
+<rect class="ent" x="1290" y="80" width="240" height="120" rx="5"/>
+<path class="eh" d="M1290,106 V85 a5,5 0 0 1 5,-5 H1525 a5,5 0 0 1 5,5 V106 Z"/>
+<text class="en" x="1298" y="97">Location</text>
+<text class="tn" x="1522" y="97" text-anchor="end">locations</text>
+<text class="cnk" x="1298" y="119">id</text>
+<text class="ct" x="1444" y="119">int</text>
+<text class="ck" x="1522" y="119" text-anchor="end">PK</text>
+<line class="sep" x1="1290" y1="124" x2="1530" y2="124"/>
+<text class="cn" x="1298" y="137">code</text>
+<text class="ct" x="1444" y="137">str</text>
+<text class="ck" x="1522" y="137" text-anchor="end">UK</text>
+<line class="sep" x1="1290" y1="142" x2="1530" y2="142"/>
+<text class="cn" x="1298" y="155">building</text>
+<text class="ct" x="1444" y="155">str</text>
+<line class="sep" x1="1290" y1="160" x2="1530" y2="160"/>
+<text class="cn" x="1298" y="173">floor</text>
+<text class="ct" x="1444" y="173">int</text>
+<line class="sep" x1="1290" y1="178" x2="1530" y2="178"/>
+<text class="cn" x="1298" y="191">map_key</text>
+<text class="ct" x="1444" y="191">str</text>
+<rect class="ent" x="1290" y="450" width="240" height="120" rx="5"/>
+<path class="eh" d="M1290,476 V455 a5,5 0 0 1 5,-5 H1525 a5,5 0 0 1 5,5 V476 Z"/>
+<text class="en" x="1298" y="467">LessonMaterial</text>
+<text class="tn" x="1522" y="467" text-anchor="end">lesson_materials</text>
+<text class="cnk" x="1298" y="489">id</text>
+<text class="ct" x="1444" y="489">int</text>
+<text class="ck" x="1522" y="489" text-anchor="end">PK</text>
+<line class="sep" x1="1290" y1="494" x2="1530" y2="494"/>
+<text class="cn" x="1298" y="507">lesson_id</text>
+<text class="ct" x="1444" y="507">int</text>
+<text class="ck" x="1522" y="507" text-anchor="end">FK</text>
+<line class="sep" x1="1290" y1="512" x2="1530" y2="512"/>
+<text class="cn" x="1298" y="525">kind</text>
+<text class="ct" x="1444" y="525">str</text>
+<line class="sep" x1="1290" y1="530" x2="1530" y2="530"/>
+<text class="cn" x="1298" y="543">size</text>
+<text class="ct" x="1444" y="543">int</text>
+<line class="sep" x1="1290" y1="548" x2="1530" y2="548"/>
+<text class="cn" x="1298" y="561">on_time</text>
+<text class="ct" x="1444" y="561">bool</text>
+<rect class="ent" x="1290" y="600" width="240" height="120" rx="5"/>
+<path class="eh" d="M1290,626 V605 a5,5 0 0 1 5,-5 H1525 a5,5 0 0 1 5,5 V626 Z"/>
+<text class="en" x="1298" y="617">LessonEvent</text>
+<text class="tn" x="1522" y="617" text-anchor="end">lesson_events</text>
+<text class="cnk" x="1298" y="639">id</text>
+<text class="ct" x="1444" y="639">int</text>
+<text class="ck" x="1522" y="639" text-anchor="end">PK</text>
+<line class="sep" x1="1290" y1="644" x2="1530" y2="644"/>
+<text class="cn" x="1298" y="657">lesson_id</text>
+<text class="ct" x="1444" y="657">int</text>
+<text class="ck" x="1522" y="657" text-anchor="end">FK</text>
+<line class="sep" x1="1290" y1="662" x2="1530" y2="662"/>
+<text class="cn" x="1298" y="675">kind</text>
+<text class="ct" x="1444" y="675">str</text>
+<line class="sep" x1="1290" y1="680" x2="1530" y2="680"/>
+<text class="cn" x="1298" y="693">message</text>
+<text class="ct" x="1444" y="693">text</text>
+<line class="sep" x1="1290" y1="698" x2="1530" y2="698"/>
+<text class="cn" x="1298" y="711">actor_id</text>
+<text class="ct" x="1444" y="711">int</text>
+<text class="ck" x="1522" y="711" text-anchor="end">FK</text>
+<rect class="ent" x="1290" y="960" width="240" height="66" rx="5"/>
+<path class="eh" d="M1290,986 V965 a5,5 0 0 1 5,-5 H1525 a5,5 0 0 1 5,5 V986 Z"/>
+<text class="en" x="1298" y="977">AppSetting</text>
+<text class="tn" x="1522" y="977" text-anchor="end">app_settings</text>
+<text class="cnk" x="1298" y="999">key</text>
+<text class="ct" x="1444" y="999">str</text>
+<text class="ck" x="1522" y="999" text-anchor="end">PK</text>
+<line class="sep" x1="1290" y1="1004" x2="1530" y2="1004"/>
+<text class="cn" x="1298" y="1017">value</text>
+<text class="ct" x="1444" y="1017">json</text>
+<text class="note" x="1290" y="1046">Key-value settings read by services.app_settings:</text>
+<text class="note" x="1290" y="1061">deadline rules, annul_policy, reminder days.</text>
+<text class="note" x="1290" y="1076">No foreign keys.</text>
+<rect class="lbg" x="347" y="104" width="26" height="14"/><text class="rlab" x="360" y="114" text-anchor="middle">has</text>
+<rect class="lbg" x="137" y="224" width="79" height="14"/><text class="rlab" x="141" y="234" text-anchor="start">dean manages</text>
+<rect class="lbg" x="350" y="314" width="49" height="14"/><text class="rlab" x="375" y="324" text-anchor="middle">employs</text>
+<rect class="lbg" x="744" y="114" width="32" height="14"/><text class="rlab" x="760" y="124" text-anchor="middle">owns</text>
+<rect class="lbg" x="535" y="404" width="49" height="14"/><text class="rlab" x="560" y="414" text-anchor="middle">teaches</text>
+<rect class="lbg" x="982" y="182" width="26" height="14"/><text class="rlab" x="986" y="192" text-anchor="start">has</text>
+<rect class="lbg" x="982" y="358" width="61" height="14"/><text class="rlab" x="986" y="368" text-anchor="start">schedules</text>
+<rect class="lbg" x="1412" y="290" width="38" height="14"/><text class="rlab" x="1416" y="300" text-anchor="start">hosts</text>
+<rect class="lbg" x="375" y="514" width="49" height="14"/><text class="rlab" x="400" y="524" text-anchor="middle">attends</text>
+<rect class="lbg" x="372" y="664" width="55" height="14"/><text class="rlab" x="400" y="674" text-anchor="middle">receives</text>
+<rect class="lbg" x="372" y="814" width="55" height="14"/><text class="rlab" x="400" y="824" text-anchor="middle">receives</text>
+<rect class="lbg" x="378" y="969" width="43" height="14"/><text class="rlab" x="400" y="979" text-anchor="middle">writes</text>
+<rect class="lbg" x="378" y="1164" width="43" height="14"/><text class="rlab" x="400" y="1174" text-anchor="middle">writes</text>
+<rect class="lbg" x="762" y="514" width="26" height="14"/><text class="rlab" x="775" y="524" text-anchor="middle">has</text>
+<rect class="lbg" x="701" y="664" width="55" height="14"/><text class="rlab" x="752" y="674" text-anchor="end">triggers</text>
+<rect class="lbg" x="731" y="814" width="55" height="14"/><text class="rlab" x="782" y="824" text-anchor="end">triggers</text>
+<rect class="lbg" x="761" y="959" width="55" height="14"/><text class="rlab" x="812" y="969" text-anchor="end">receives</text>
+<rect class="lbg" x="982" y="658" width="91" height="14"/><text class="rlab" x="986" y="668" text-anchor="start">has AI results</text>
+<rect class="lbg" x="582" y="1110" width="32" height="14"/><text class="rlab" x="586" y="1120" text-anchor="start">gets</text>
+<rect class="lbg" x="730" y="1044" width="91" height="14"/><text class="rlab" x="775" y="1054" text-anchor="middle">keys of scores</text>
+<text class="rlab" x="775" y="1074" text-anchor="middle">(JSON, no FK)</text>
+<rect class="lbg" x="1126" y="494" width="138" height="14"/><text class="rlab" x="1195" y="504" text-anchor="middle">has plan, presentation</text>
+<rect class="lbg" x="1179" y="609" width="32" height="14"/><text class="rlab" x="1195" y="619" text-anchor="middle">logs</text>
+<text class="b" x="20" y="1294">Legend</text>
+<path class="rl" d="M95,1290 H165"/>
+<line class="rl" x1="102" y1="1296" x2="102" y2="1284"/>
+<line class="rl" x1="107" y1="1296" x2="107" y2="1284"/>
+<line class="rl" x1="153" y1="1290" x2="165" y2="1297"/>
+<line class="rl" x1="153" y1="1290" x2="165" y2="1290"/>
+<line class="rl" x1="153" y1="1290" x2="165" y2="1283"/>
+<circle class="rc" cx="147" cy="1290" r="4.5"/>
+<text class="d" x="175" y="1294">exactly one to zero or many</text>
+<path class="rl" d="M383.2,1290 H453.2"/>
+<line class="rl" x1="390.2" y1="1296" x2="390.2" y2="1284"/>
+<circle class="rc" cx="400.2" cy="1290" r="4.5"/>
+<line class="rl" x1="441.2" y1="1290" x2="453.2" y2="1297"/>
+<line class="rl" x1="441.2" y1="1290" x2="453.2" y2="1290"/>
+<line class="rl" x1="441.2" y1="1290" x2="453.2" y2="1283"/>
+<circle class="rc" cx="435.2" cy="1290" r="4.5"/>
+<text class="d" x="463.2" y="1294">zero or one to zero or many</text>
+<path class="rd" d="M671.4,1290 H721.4" fill="none"/><text class="d" x="729.4" y="1294">link without a foreign key</text>
+<text class="d" x="931.0" y="1294">PK primary key, FK foreign key, UK unique</text>
+<rect class="hub" x="1221.0" y="1281" width="26" height="18" rx="3"/><text class="d" x="1253.0" y="1294">central entity</text>
+<rect class="ai" x="1361.0" y="1281" width="26" height="18" rx="3"/><text class="d" x="1393.0" y="1294">AI output (PoC)</text>
+<text class="s" x="20" y="1320">Values: User.roles admin, methodist, teacher, dean, leadership. User.language kk, ru, en. Attendance.source manual, qr. AIAnalysis.kind plan, feedback, invitation. AIAnalysis.provider openai, local_llm, local.</text>
+<text class="s" x="20" y="1338">Not drawn: audit foreign keys to User (Trimester.approved_by_id, OpenLesson.attendance_confirmed_by_id, LessonMaterial.uploaded_by_id, LessonEvent.actor_id, Attendance.registered_by_id and confirmed_by_id) and timestamp columns.</text>
+</svg>

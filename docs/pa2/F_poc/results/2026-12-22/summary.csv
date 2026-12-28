@@ -1,0 +1,10 @@
+﻿output_id,set,model,provider_used,valid_json,language,language_ok,counts_ok,names_absent,statements,seconds,prompt_tokens,completion_tokens,error
+KK-qwen257b-r1,KK,qwen2.5:7b,local_llm,True,kk,True,True,True,12,33.6,1592,644,
+KK-qwen257b-r2,KK,qwen2.5:7b,local_llm,True,kk,True,True,True,11,33.6,1592,675,
+KK-qwen257b-r3,KK,qwen2.5:7b,local_llm,True,kk,True,True,True,12,33.4,1592,640,
+RU-qwen257b-r1,RU,qwen2.5:7b,local_llm,True,ru,True,False,True,15,25.5,851,456,
+RU-qwen257b-r2,RU,qwen2.5:7b,local_llm,True,ru,True,False,True,15,28.5,851,444,
+RU-qwen257b-r3,RU,qwen2.5:7b,local_llm,True,ru,True,True,True,13,21.3,851,390,
+EN-qwen257b-r1,EN,qwen2.5:7b,local_llm,True,en,True,True,True,13,18.3,581,324,
+EN-qwen257b-r2,EN,qwen2.5:7b,local_llm,True,en,True,True,True,11,17.5,581,313,
+EN-qwen257b-r3,EN,qwen2.5:7b,local_llm,True,en,True,True,True,14,21.3,581,374,

@@ -1,0 +1,31 @@
+{
+  "started": "2026-12-22T21:21:39",
+  "python": "3.13.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "local_server": {
+    "base_url": "http://localhost:11434/v1",
+    "ollama_version": "0.13.5",
+    "models": {
+      "qwen2.5:7b": "845dbda0ea48"
+    }
+  },
+  "models": [
+    "local:qwen2.5:7b",
+    "openai:gpt-4o-mini"
+  ],
+  "runs_per_set": 3,
+  "sets": [
+    "KK",
+    "RU",
+    "EN"
+  ],
+  "skipped": [
+    {
+      "model": "openai:gpt-4o-mini",
+      "reason": "OPENAI_API_KEY is not set",
+      "outputs_not_produced": 9
+    }
+  ],
+  "temperature": 0.3,
+  "ai_timeout_s": 120
+}

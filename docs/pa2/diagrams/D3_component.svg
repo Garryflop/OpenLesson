@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1470 1050" role="img" aria-label="D3. Component diagram of the OpenLesson API server, C4 model level 3">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<style>
+text{font-family:Onest,"Segoe UI",Arial,sans-serif}
+.h1{font-size:20px;font-weight:700;fill:#12344f}
+.sub{font-size:12.5px;fill:#475569}
+.api{fill:#f4f6f9;stroke:#12344f;stroke-width:1.5}
+.grp{fill:#ffffff;fill-opacity:.55;stroke:#94a3b8;stroke-width:1;stroke-dasharray:4 3}
+.g{font-size:11.5px;font-weight:700;fill:#475569}
+.router{fill:#ffffff;stroke:#1e6e99;stroke-width:1.4}
+.svc{fill:#eef6fb;stroke:#185a80;stroke-width:1.3}
+.infra{fill:#d6eaf5;stroke:#12344f;stroke-width:1.3}
+.ai{fill:#fef3c7;stroke:#d97706;stroke-width:2.6}
+.ext{fill:#ffffff;stroke:#64748b;stroke-width:1.5;stroke-dasharray:6 4}
+.cont{fill:#1e6e99;stroke:#12344f;stroke-width:1.5}
+.store{fill:#ffffff;stroke:#12344f;stroke-width:1.5}
+.t{font-size:12.5px;font-weight:700;fill:#12344f}
+.tw{font-size:12.5px;font-weight:700;fill:#ffffff}
+.s{font-size:10.5px;fill:#334155}
+.sw{font-size:10.5px;fill:#dbeafe}
+.sa{font-size:10.5px;fill:#78350f}
+.b{font-size:13px;font-weight:700;fill:#12344f}
+.d{font-size:11.5px;fill:#1f2937}
+.l{font-size:10px;fill:#185a80;font-weight:600}
+.lbg{fill:#ffffff}
+.ar{stroke:#334155;stroke-width:1.4;fill:none}
+</style>
+</defs>
+<rect x="0" y="0" width="1470" height="1050" fill="#ffffff"/>
+<text class="h1" x="20" y="30">D3. Component diagram of the API server</text>
+<text class="sub" x="20" y="50">Notation: C4 model, level 3. Component names are the modules of backend/app: routers.x is routers/x.py, services.x is services/x.py.</text>
+<rect class="api" x="225" y="62" width="940" height="900" rx="12"/>
+<text class="b" x="240" y="80">API server [Container: Python, FastAPI, Uvicorn], backend/app</text>
+<rect class="grp" x="235" y="88" width="200" height="710" rx="9"/>
+<text class="g" x="245" y="104">API routers</text>
+<rect class="grp" x="500" y="150" width="240" height="594" rx="9"/>
+<text class="g" x="510" y="166">Domain services</text>
+<rect class="grp" x="890" y="150" width="255" height="250" rx="9"/>
+<text class="g" x="900" y="166">Automation</text>
+<rect class="router" x="245" y="120" width="180" height="40" rx="7"/>
+<text class="t" x="335.0" y="137.0" text-anchor="middle">routers.auth</text>
+<text class="s" x="335.0" y="152.0" text-anchor="middle">/api/auth, OIDC</text>
+<rect class="router" x="245" y="172" width="180" height="40" rx="7"/>
+<text class="t" x="335.0" y="189.0" text-anchor="middle">routers.users</text>
+<text class="s" x="335.0" y="204.0" text-anchor="middle">staff, schools</text>
+<rect class="router" x="245" y="224" width="180" height="40" rx="7"/>
+<text class="t" x="335.0" y="241.0" text-anchor="middle">routers.years</text>
+<text class="s" x="335.0" y="256.0" text-anchor="middle">years, schedule import</text>
+<rect class="router" x="245" y="276" width="180" height="40" rx="7"/>
+<text class="t" x="335.0" y="293.0" text-anchor="middle">routers.lessons</text>
+<text class="s" x="335.0" y="308.0" text-anchor="middle">lesson CRUD, poster</text>
+<rect class="router" x="245" y="328" width="180" height="40" rx="7"/>
+<text class="t" x="335.0" y="345.0" text-anchor="middle">routers.attendance</text>
+<text class="s" x="335.0" y="360.0" text-anchor="middle">sheet, QR check-in</text>
+<rect class="router" x="245" y="484" width="180" height="40" rx="7"/>
+<text class="t" x="335.0" y="501.0" text-anchor="middle">routers.materials</text>
+<text class="s" x="335.0" y="516.0" text-anchor="middle">uploads, /ai endpoints</text>
+<rect class="router" x="245" y="588" width="180" height="40" rx="7"/>
+<text class="t" x="335.0" y="605.0" text-anchor="middle">routers.feedback</text>
+<text class="s" x="335.0" y="620.0" text-anchor="middle">reviews, replies</text>
+<rect class="router" x="245" y="640" width="180" height="40" rx="7"/>
+<text class="t" x="335.0" y="657.0" text-anchor="middle">routers.analytics</text>
+<text class="s" x="335.0" y="672.0" text-anchor="middle">analytics, export</text>
+<rect class="router" x="245" y="692" width="180" height="40" rx="7"/>
+<text class="t" x="335.0" y="709.0" text-anchor="middle">routers.admin</text>
+<text class="s" x="335.0" y="724.0" text-anchor="middle">settings, emails</text>
+<rect class="router" x="245" y="744" width="180" height="40" rx="7"/>
+<text class="t" x="335.0" y="761.0" text-anchor="middle">routers.notifications</text>
+<text class="s" x="335.0" y="776.0" text-anchor="middle">in-app list</text>
+<rect class="svc" x="510" y="172" width="220" height="40" rx="7"/>
+<text class="t" x="620.0" y="189.0" text-anchor="middle">services.staff_directory</text>
+<text class="s" x="620.0" y="204.0" text-anchor="middle">staff import</text>
+<rect class="svc" x="510" y="224" width="220" height="40" rx="7"/>
+<text class="t" x="620.0" y="241.0" text-anchor="middle">services.excel_io</text>
+<text class="s" x="620.0" y="256.0" text-anchor="middle">schedule and staff files</text>
+<rect class="svc" x="510" y="276" width="220" height="92" rx="7"/>
+<text class="t" x="620.0" y="313.0" text-anchor="middle">services.lesson_logic</text>
+<text class="s" x="620.0" y="328.0" text-anchor="middle">statuses, deadlines, attendance,</text>
+<text class="s" x="620.0" y="342.0" text-anchor="middle">close_feedback</text>
+<rect class="svc" x="510" y="380" width="220" height="40" rx="7"/>
+<text class="t" x="620.0" y="397.0" text-anchor="middle">services.poster</text>
+<text class="s" x="620.0" y="412.0" text-anchor="middle">PNG and PDF, QR (services.fonts)</text>
+<rect class="svc" x="510" y="588" width="220" height="40" rx="7"/>
+<text class="t" x="620.0" y="605.0" text-anchor="middle">services.reports</text>
+<text class="s" x="620.0" y="620.0" text-anchor="middle">xlsx and pdf</text>
+<rect class="svc" x="510" y="640" width="220" height="40" rx="7"/>
+<text class="t" x="620.0" y="657.0" text-anchor="middle">services.analytics</text>
+<text class="s" x="620.0" y="672.0" text-anchor="middle">aggregates by role scope</text>
+<rect class="svc" x="510" y="692" width="220" height="40" rx="7"/>
+<text class="t" x="620.0" y="709.0" text-anchor="middle">services.app_settings</text>
+<text class="s" x="620.0" y="724.0" text-anchor="middle">deadline rules, policy</text>
+<rect class="svc" x="900" y="172" width="220" height="36" rx="7"/>
+<text class="t" x="1010.0" y="187.0" text-anchor="middle">services.scheduler</text>
+<text class="s" x="1010.0" y="202.0" text-anchor="middle">APScheduler jobs</text>
+<rect class="svc" x="900" y="232" width="220" height="36" rx="7"/>
+<text class="t" x="1010.0" y="247.0" text-anchor="middle">services.automation</text>
+<text class="s" x="1010.0" y="262.0" text-anchor="middle">run_cycle</text>
+<rect class="svc" x="900" y="292" width="220" height="36" rx="7"/>
+<text class="t" x="1010.0" y="307.0" text-anchor="middle">services.notify</text>
+<text class="s" x="1010.0" y="322.0" text-anchor="middle">notifications, email outbox</text>
+<rect class="svc" x="900" y="352" width="220" height="36" rx="7"/>
+<text class="t" x="1010.0" y="367.0" text-anchor="middle">services.email_backends</text>
+<text class="s" x="1010.0" y="382.0" text-anchor="middle">console, SMTP, Graph</text>
+<rect class="ai" x="900" y="484" width="220" height="82" rx="7"/>
+<text class="t" x="1010.0" y="502" text-anchor="middle" style="fill:#78350f">services.ai</text>
+<text class="sa" x="1010.0" y="517" text-anchor="middle">summarize_feedback, analyze_plan,</text>
+<text class="sa" x="1010.0" y="531" text-anchor="middle">generate_invitation, fallback</text>
+<rect x="950" y="541" width="120" height="16" rx="8" fill="#d97706"/>
+<text x="1010.0" y="553" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#ffffff">RISKIEST PART, PoC</text>
+<rect class="svc" x="900" y="588" width="220" height="40" rx="7"/>
+<text class="t" x="1010.0" y="605.0" text-anchor="middle">services.documents</text>
+<text class="s" x="1010.0" y="620.0" text-anchor="middle">text of plans (docx, pdf)</text>
+<rect class="infra" x="900" y="640" width="220" height="40" rx="7"/>
+<text class="t" x="1010.0" y="657.0" text-anchor="middle">services.storage</text>
+<text class="s" x="1010.0" y="672.0" text-anchor="middle">file I/O, size and type limits</text>
+<rect class="infra" x="245" y="830" width="180" height="48" rx="7"/>
+<text class="t" x="335.0" y="845.0" text-anchor="middle">deps</text>
+<text class="s" x="335.0" y="860.0" text-anchor="middle">session user, require_manager,</text>
+<text class="s" x="335.0" y="874.0" text-anchor="middle">require_analytics</text>
+<rect class="infra" x="510" y="880" width="220" height="50" rx="7"/>
+<text class="t" x="620.0" y="902.0" text-anchor="middle">app.db, app.models</text>
+<text class="s" x="620.0" y="917.0" text-anchor="middle">SQLAlchemy session and entities</text>
+<rect class="cont" x="15" y="360" width="140" height="60" rx="7"/>
+<text class="tw" x="85" y="386" text-anchor="middle">Web app</text>
+<text class="sw" x="85" y="401" text-anchor="middle">[Container]</text>
+<rect class="ext" x="1290" y="114" width="165" height="44" rx="7"/>
+<text class="t" x="1372.5" y="133.0" text-anchor="middle">Microsoft Entra ID</text>
+<text class="s" x="1372.5" y="148.0" text-anchor="middle">[External system]</text>
+<rect class="ext" x="1290" y="348" width="165" height="44" rx="7"/>
+<text class="t" x="1372.5" y="367.0" text-anchor="middle">Mail service</text>
+<text class="s" x="1372.5" y="382.0" text-anchor="middle">[External system]</text>
+<rect class="ext" x="1290" y="503" width="165" height="44" rx="7"/>
+<text class="t" x="1372.5" y="522.0" text-anchor="middle">LLM provider</text>
+<text class="s" x="1372.5" y="537.0" text-anchor="middle">[External system]</text>
+<path class="store" d="M1290,645 v44 a82.5,10 0 0 0 165,0 v-44"/>
+<ellipse class="store" cx="1372.5" cy="645" rx="82.5" ry="10"/>
+<text class="t" x="1372.5" y="673" text-anchor="middle">File storage</text>
+<text class="s" x="1372.5" y="688" text-anchor="middle">backend/storage</text>
+<path class="store" d="M1290,885 v44 a82.5,10 0 0 0 165,0 v-44"/>
+<ellipse class="store" cx="1372.5" cy="885" rx="82.5" ry="10"/>
+<text class="t" x="1372.5" y="913" text-anchor="middle">Database</text>
+<text class="s" x="1372.5" y="928" text-anchor="middle">SQLite by default</text>
+<path class="ar" d="M155,390 H233" marker-end="url(#ah)"/>
+<text class="l" x="195" y="372" text-anchor="middle">REST calls</text><text class="l" x="195" y="384" text-anchor="middle">[JSON, HTTPS]</text>
+<path class="ar" d="M425,136 H1288" marker-end="url(#ah)"/>
+<rect class="lbg" x="1169" y="104" width="118" height="27"/><text class="l" x="1228" y="114" text-anchor="middle">OIDC login, callback</text><text class="l" x="1228" y="126" text-anchor="middle">[HTTPS]</text>
+<path class="ar" d="M425,192 H508" marker-end="url(#ah)"/>
+<text class="l" x="467" y="175" text-anchor="middle">imports</text><text class="l" x="467" y="187" text-anchor="middle">staff</text>
+<path class="ar" d="M425,244 H508" marker-end="url(#ah)"/>
+<text class="l" x="467" y="227" text-anchor="middle">parses</text><text class="l" x="467" y="239" text-anchor="middle">template</text>
+<path class="ar" d="M425,296 H508" marker-end="url(#ah)"/>
+<text class="l" x="467" y="279" text-anchor="middle">reschedule,</text><text class="l" x="467" y="291" text-anchor="middle">annul, extend</text>
+<path class="ar" d="M425,348 H508" marker-end="url(#ah)"/>
+<text class="l" x="467" y="331" text-anchor="middle">registers,</text><text class="l" x="467" y="343" text-anchor="middle">confirms</text>
+<path class="ar" d="M425,608 H508" marker-end="url(#ah)"/>
+<text class="l" x="467" y="591" text-anchor="middle">feedback</text><text class="l" x="467" y="603" text-anchor="middle">PDF</text>
+<path class="ar" d="M425,660 H508" marker-end="url(#ah)"/>
+<text class="l" x="467" y="654" text-anchor="middle">computes</text>
+<path class="ar" d="M425,712 H508" marker-end="url(#ah)"/>
+<text class="l" x="467" y="695" text-anchor="middle">edits</text><text class="l" x="467" y="707" text-anchor="middle">settings</text>
+<path class="ar" d="M1010,208 V230" marker-end="url(#ah)"/>
+<text class="l" x="1016" y="223" text-anchor="start">every 5 min</text>
+<path class="ar" d="M1010,268 V290" marker-end="url(#ah)"/>
+<text class="l" x="1016" y="283" text-anchor="start">reminders, notices</text>
+<path class="ar" d="M1010,328 V350" marker-end="url(#ah)"/>
+<text class="l" x="1016" y="343" text-anchor="start">delivers</text>
+<path class="ar" d="M1120,190 H1134 V310 H1122" marker-end="url(#ah)"/>
+<g transform="rotate(-90 1134 250)"><rect class="lbg" x="1055" y="240" width="157" height="15"/><text class="l" x="1134" y="250" text-anchor="middle">every 1 min: process_outbox</text></g>
+<path class="ar" d="M1120,370 H1288" marker-end="url(#ah)"/>
+<rect class="lbg" x="1177" y="352" width="101" height="15"/><text class="l" x="1228" y="362" text-anchor="middle">SMTP or Graph API</text>
+<path class="ar" d="M900,242 H765 V300 H732" marker-end="url(#ah)"/>
+<rect class="lbg" x="775" y="214" width="107" height="27"/><text class="l" x="828" y="224" text-anchor="middle">deadlines, policy,</text><text class="l" x="828" y="236" text-anchor="middle">review window</text>
+<path class="ar" d="M900,258 H850 V400 H732" marker-end="url(#ah)"/>
+<text class="l" x="844" y="290" text-anchor="end">posters</text><text class="l" x="844" y="302" text-anchor="end">3 days</text><text class="l" x="844" y="314" text-anchor="end">before</text>
+<path class="ar" d="M730,345 H820 V450 H960 V482" marker-end="url(#ah)"/>
+<rect class="lbg" x="831" y="422" width="118" height="27"/><text class="l" x="890" y="432" text-anchor="middle">summary when the</text><text class="l" x="890" y="444" text-anchor="middle">review window closes</text>
+<path class="ar" d="M425,496 H898" marker-end="url(#ah)"/>
+<text class="l" x="620" y="490" text-anchor="middle">plan analysis, summary on request</text>
+<path class="ar" d="M425,516 H870 V660 H898" marker-end="url(#ah)"/>
+<text class="l" x="600" y="530" text-anchor="middle">saves uploads</text>
+<path class="ar" d="M930,566 V586" marker-end="url(#ah)"/>
+<text class="l" x="936" y="580" text-anchor="start">extracts plan text</text>
+<path class="ar" d="M1120,525 H1288" marker-end="url(#ah)"/>
+<rect class="lbg" x="1172" y="496" width="112" height="27"/><text class="l" x="1228" y="506" text-anchor="middle">chat completions,</text><text class="l" x="1228" y="518" text-anchor="middle">JSON schema [HTTPS]</text>
+<path class="ar" d="M1120,660 H1288" marker-end="url(#ah)"/>
+<rect class="lbg" x="1203" y="642" width="51" height="15"/><text class="l" x="1228" y="652" text-anchor="middle">file I/O</text>
+<path class="ar" d="M335,798 V828" marker-end="url(#ah)"/>
+<text class="l" x="342" y="817" text-anchor="start">checks role and scope</text>
+<path class="ar" d="M620,744 V878" marker-end="url(#ah)"/>
+<text class="l" x="627" y="805" text-anchor="start">ORM [SQLAlchemy],</text><text class="l" x="627" y="817" text-anchor="start">used by all routers</text><text class="l" x="627" y="829" text-anchor="start">and services</text>
+<path class="ar" d="M730,905 H1288" marker-end="url(#ah)"/>
+<rect class="lbg" x="1217" y="887" width="23" height="15"/><text class="l" x="1228" y="897" text-anchor="middle">SQL</text>
+<text class="b" x="20" y="1003">Legend</text>
+<rect class="router" x="90" y="990" width="30" height="18" rx="4"/>
+<text class="d" x="126" y="1003">Router component</text>
+<rect class="svc" x="255.6" y="990" width="30" height="18" rx="4"/>
+<text class="d" x="291.6" y="1003">Service component</text>
+<rect class="infra" x="427.79999999999995" y="990" width="30" height="18" rx="4"/>
+<text class="d" x="463.79999999999995" y="1003">Shared infrastructure</text>
+<rect class="ai" x="626.4" y="990" width="30" height="18" rx="4"/>
+<text class="d" x="662.4" y="1003">Riskiest part (PoC)</text>
+<rect class="ext" x="811.8" y="990" width="30" height="18" rx="4"/>
+<text class="d" x="847.8" y="1003">External system</text>
+<rect class="cont" x="970.8" y="990" width="30" height="18" rx="4"/>
+<text class="d" x="1006.8" y="1003">Other container</text>
+<path class="ar" d="M1129.8,999 H1163.8" marker-end="url(#ah)"/><text class="d" x="1171.8" y="1003">Relationship (label)</text>
+<text class="s" x="20" y="1030">Calls that are not drawn (for example routers.years to services.lesson_logic, routers.feedback to services.notify) are listed in D_architecture.md, Section 3.</text>
+</svg>

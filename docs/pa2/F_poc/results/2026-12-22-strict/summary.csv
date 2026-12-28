@@ -1,0 +1,10 @@
+﻿output_id,set,model,provider_used,valid_json,language,language_ok,counts_ok,names_absent,statements,seconds,prompt_tokens,completion_tokens,error
+KK-qwen257b-strict-r1,KK,qwen2.5:7b,local_llm,True,kk,True,False,True,14,33.5,1672,642,
+KK-qwen257b-strict-r2,KK,qwen2.5:7b,local_llm,True,kk,True,False,True,12,40.1,1672,730,
+KK-qwen257b-strict-r3,KK,qwen2.5:7b,local_llm,True,kk,True,True,True,18,41.0,1672,784,
+RU-qwen257b-strict-r1,RU,qwen2.5:7b,local_llm,True,ru,True,True,True,17,32.0,931,487,
+RU-qwen257b-strict-r2,RU,qwen2.5:7b,local_llm,True,ru,True,True,True,15,25.7,931,465,
+RU-qwen257b-strict-r3,RU,qwen2.5:7b,local_llm,True,ru,True,False,True,18,26.6,931,495,
+EN-qwen257b-strict-r1,EN,qwen2.5:7b,local_llm,True,en,True,True,True,17,19.4,661,325,
+EN-qwen257b-strict-r2,EN,qwen2.5:7b,local_llm,True,en,True,True,True,9,18.7,661,253,
+EN-qwen257b-strict-r3,EN,qwen2.5:7b,local_llm,True,en,True,True,True,12,24.1,661,376,
