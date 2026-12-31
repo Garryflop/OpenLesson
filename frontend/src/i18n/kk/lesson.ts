@@ -173,6 +173,7 @@ export default {
     title: "Әріптестердің кері байланысы",
     subtitle: (submitted: number, total: number, avg: string) =>
       `${total} ішінен ${submitted} пікір алынды · орташа баға ${avg} / 5`,
+    received: (submitted: number, total: number) => `Алынғаны: ${submitted}/${total}`,
     aiAnalysis: "ЖИ талдауы",
     emptyTitle: "Әзірге пікір жоқ",
     emptyText: "Пікірлер қатысушылар Feedback формаларын толтырғаннан кейін пайда болады.",
@@ -219,6 +220,14 @@ export default {
     sentToast: "Пікірлер мен қорытынды оқытушыға жіберілді",
     cannotSend: "Әзірге жіберуге болмайды:",
     sentAt: (when: string) => `${when} жіберілді`,
+    acknowledge: "Таныстым",
+    ackAt: (when: string) => `Танысты: ${when}`,
+    notAcknowledged: "Оқытушы әлі белгі қойған жоқ",
+    ackProgress: (done: number, total: number) => `Танысқаны: ${done}/${total}`,
+    ackHint: "Әр пікірге және қорытындыға белгі қойыңыз.",
+    collectingTitle: "Пікірлер жиналуда",
+    checkingTitle: "Пікірлерді ОӘБ тексеріп жатыр",
+    pendingText: "Пікірлер мен қорытынды дайын болғанда хат аласыз.",
   },
   history: {
     title: "Сабақ тарихы",

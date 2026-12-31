@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { Feedback, Lesson, ReceivedFeedback } from "../api/types";
 import { useAuth, useSystem } from "../auth";
+import { AckProgress, ReviewsPending } from "../components/review";
 import { Stars } from "../components/sections";
 import { Avatar, Badge, Card, EmptyState, ErrorBox, PageHeader, RowsSkeleton, SectionTitle, Segmented, StatusBadge, usePageTitle } from "../components/ui";
 import { useI18n } from "../i18n";
@@ -103,62 +104,75 @@ function Received({ entries }: { entries: ReceivedFeedback[] }) {
     );
   return (
     <div className="space-y-6">
-      {entries.map(({ lesson, items }) => (
-        <Card key={lesson.id} className="overflow-hidden">
-          <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-4">
-            <div className="min-w-0 flex-1 basis-60">
-              <Link to={`/lessons/${lesson.id}`} className="font-semibold leading-snug text-gray-900 hover:text-brand-700">
-                {lesson.topic}
-              </Link>
-              <div className="mt-0.5 text-sm text-gray-500">
-                {fmtDate(lesson.date, true)} · {lesson.discipline}
+      {entries.map(({ lesson, items, conclusion }) => {
+        const pending = lesson.review_state === "collecting" || lesson.review_state === "to_check";
+        return (
+          <Card key={lesson.id} className="overflow-hidden">
+            <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-4">
+              <div className="min-w-0 flex-1 basis-60">
+                <Link to={`/lessons/${lesson.id}`} className="font-semibold leading-snug text-gray-900 hover:text-brand-700">
+                  {lesson.topic}
+                </Link>
+                <div className="mt-0.5 text-sm text-gray-500">
+                  {fmtDate(lesson.date, true)} · {lesson.discipline}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                {!pending && <Stars value={lesson.avg_score} />}
+                <span className="text-sm text-gray-500">{fb.reviewsOf(lesson.feedback_submitted, lesson.feedback_total)}</span>
+                <StatusBadge status={lesson.status} />
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Stars value={lesson.avg_score} />
-              <span className="text-sm text-gray-500">{fb.reviewsOf(lesson.feedback_submitted, lesson.feedback_total)}</span>
-              <StatusBadge status={lesson.status} />
-            </div>
-          </div>
-          {items.length > 0 && (
-            <ul className="divide-y divide-gray-100 border-t border-gray-100">
-              {items.map((f) => (
-                <li key={f.id} className="px-5 py-4">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <Avatar name={f.author?.full_name ?? "—"} size="sm" />
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900">{f.author?.full_name}</span>
-                    <Stars value={f.average} />
-                  </div>
-                  <dl className="mt-2 space-y-1.5 text-sm leading-relaxed text-gray-700">
-                    {f.strengths && (
-                      <div>
-                        <dt className="inline font-medium text-gray-900">{fb.strengths}: </dt>
-                        <dd className="inline">{f.strengths}</dd>
-                      </div>
-                    )}
-                    {f.improvements && (
-                      <div>
-                        <dt className="inline font-medium text-gray-900">{fb.improvements}: </dt>
-                        <dd className="inline">{f.improvements}</dd>
-                      </div>
-                    )}
-                  </dl>
-                  <div className="mt-1.5 text-xs text-gray-500">
-                    {f.submitted_at && fb.sentAt(fmtDateTime(f.submitted_at))}
-                    {f.replies.length > 0 && <span className="ml-2 text-brand-600">· {fb.replied}</span>}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Link
-            to={`/lessons/${lesson.id}`}
-            className="flex items-center justify-end gap-1.5 border-t border-gray-100 px-5 py-3 text-sm font-medium text-brand-600 transition hover:bg-gray-50"
-          >
-            {fb.replyAndPdf} <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </Card>
-      ))}
+            {pending && (
+              <div className="border-t border-gray-100">
+                <ReviewsPending state={lesson.review_state} />
+              </div>
+            )}
+            {conclusion && (
+              <div className="px-5 pb-4">
+                <AckProgress items={items} conclusion={conclusion} own />
+              </div>
+            )}
+            {items.length > 0 && (
+              <ul className="divide-y divide-gray-100 border-t border-gray-100">
+                {items.map((f) => (
+                  <li key={f.id} className="px-5 py-4">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <Avatar name={f.author?.full_name ?? "—"} size="sm" />
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900">{f.author?.full_name}</span>
+                      <Stars value={f.average} />
+                    </div>
+                    <dl className="mt-2 space-y-1.5 text-sm leading-relaxed text-gray-700">
+                      {f.strengths && (
+                        <div>
+                          <dt className="inline font-medium text-gray-900">{fb.strengths}: </dt>
+                          <dd className="inline">{f.strengths}</dd>
+                        </div>
+                      )}
+                      {f.improvements && (
+                        <div>
+                          <dt className="inline font-medium text-gray-900">{fb.improvements}: </dt>
+                          <dd className="inline">{f.improvements}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    <div className="mt-1.5 text-xs text-gray-500">
+                      {f.submitted_at && fb.sentAt(fmtDateTime(f.submitted_at))}
+                      {f.replies.length > 0 && <span className="ml-2 text-brand-600">· {fb.replied}</span>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link
+              to={`/lessons/${lesson.id}${pending ? "" : "#feedback"}`}
+              className="flex items-center justify-end gap-1.5 border-t border-gray-100 px-5 py-3 text-sm font-medium text-brand-600 transition hover:bg-gray-50"
+            >
+              {pending ? fb.openLesson : conclusion ? fb.readAndReply : fb.replyAndPdf} <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </Card>
+        );
+      })}
     </div>
   );
 }

@@ -31,7 +31,7 @@ import type {
 import { useI18n } from "../i18n";
 import { fmtDate, fmtDateTime, score } from "../lib/format";
 import { useHashScroll } from "../lib/hooks";
-import { ConclusionCard, ConclusionEditor, ReviewCheck, ReviewStateBadge } from "./review";
+import { AckMark, AckProgress, ConclusionCard, ConclusionEditor, ReviewCheck, ReviewsPending, ReviewStateBadge } from "./review";
 import { Badge, Button, Card, CardHeader, EmptyState, ErrorBox, Input, Modal, RowsSkeleton, Skeleton, Spinner, Textarea, useConfirm, useToast } from "./ui";
 
 /* ------------------------------------------------------------------ AI */
@@ -584,6 +584,14 @@ export function FeedbackSection({ lesson }: { lesson: LessonDetail }) {
   const data = q.data!;
   const titles = Object.fromEntries(data.stats.criteria.map((c) => [String(c.id), c.title]));
   const checking = lesson.permissions.manage && !data.sent;
+  const own = lesson.permissions.is_teacher;
+  if (own && !data.sent && !checking)
+    return (
+      <Card id="feedback">
+        <CardHeader icon={<Star className="size-5" />} title={t.title} subtitle={t.received(data.stats.submitted, data.stats.total)} />
+        <ReviewsPending state={data.review_state} />
+      </Card>
+    );
   return (
     <Card id="feedback">
       <CardHeader
@@ -604,7 +612,11 @@ export function FeedbackSection({ lesson }: { lesson: LessonDetail }) {
         }
       />
       <div className="space-y-5 px-5 pb-5">
-        <ReviewStateBadge state={data.review_state} />
+        {data.sent && data.conclusion ? (
+          <AckProgress items={data.items} conclusion={data.conclusion} own={own} />
+        ) : (
+          <ReviewStateBadge state={data.review_state} />
+        )}
         {data.stats.pending.length > 0 && (
           <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
             <div className="font-medium">{t.notSubmitted} ({data.stats.pending.length})</div>
@@ -629,7 +641,7 @@ export function FeedbackSection({ lesson }: { lesson: LessonDetail }) {
           </div>
         )}
         {data.ai_summary && <FeedbackSummaryCard analysis={data.ai_summary} />}
-        {data.sent && data.conclusion && <ConclusionCard conclusion={data.conclusion} />}
+        {data.sent && data.conclusion && <ConclusionCard conclusion={data.conclusion} lessonId={lesson.id} own={own} />}
         {data.items.length === 0 ? (
           <EmptyState title={t.emptyTitle} text={t.emptyText} />
         ) : (
@@ -682,6 +694,9 @@ export function FeedbackSection({ lesson }: { lesson: LessonDetail }) {
                 ))}
                 {data.can_reply && <ReplyForm feedbackId={f.id} lessonId={lesson.id} />}
                 {checking && <ReviewCheck review={f} lessonId={lesson.id} />}
+                {data.sent && data.conclusion && (
+                  <AckMark at={f.acknowledged_at} url={`/api/feedback/${f.id}/acknowledge`} lessonId={lesson.id} own={own} />
+                )}
               </div>
             ))}
           </div>

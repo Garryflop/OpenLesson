@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, ClipboardCheck, Save, Send, Sparkles, Undo2 } from "lucide-react";
+import clsx from "clsx";
+import { Check, CheckCircle2, ClipboardCheck, Hourglass, Save, Send, Sparkles, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { api } from "../api/client";
 import type { Analysis, Conclusion, Feedback, FeedbackSummaryResult, LessonFeedback, ReviewState } from "../api/types";
 import { useI18n } from "../i18n";
 import { fmtDateTime } from "../lib/format";
-import { Badge, Button, Field, Modal, Textarea, useConfirm, useToast } from "./ui";
+import { Badge, Button, EmptyState, Field, Modal, Textarea, useConfirm, useToast } from "./ui";
 
 /** Reloads everything that depends on a step of the review path: the lesson, the lists and the tiles of the home page. */
 export function useReviewRefresh(lessonId: number) {
@@ -211,8 +212,61 @@ export function ConclusionEditor({ data, lessonId }: { data: LessonFeedback; les
   );
 }
 
+/** What the teacher sees while the reviews are being collected and checked. */
+export function ReviewsPending({ state }: { state: ReviewState | null }) {
+  const t = useI18n().t.lesson.review;
+  return <EmptyState icon={<Hourglass />} title={state === "collecting" ? t.collectingTitle : t.checkingTitle} text={t.pendingText} />;
+}
+
+/** «Read 2 of 4»: how many reviews, and the conclusion, the teacher has marked as read. */
+export function AckProgress({ items, conclusion, own }: { items: Feedback[]; conclusion: Conclusion; own: boolean }) {
+  const t = useI18n().t.lesson.review;
+  const marks = [...items, conclusion].map((x) => x.acknowledged_at);
+  const done = marks.filter(Boolean).length;
+  const all = done === marks.length;
+  return (
+    <div role="status" className={clsx("rounded-xl px-4 py-3", all ? "bg-emerald-50 text-emerald-800" : "bg-brand-50 text-brand-900")}>
+      <div className="flex items-center gap-2 text-sm font-medium">
+        {all && <CheckCircle2 className="size-4 shrink-0" aria-hidden />}
+        {t.ackProgress(done, marks.length)}
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white">
+        <div className={clsx("h-full rounded-full transition-[width]", all ? "bg-emerald-500" : "bg-brand-500")} style={{ width: `${(done / marks.length) * 100}%` }} />
+      </div>
+      {own && !all && <p className="mt-2 text-[13px]">{t.ackHint}</p>}
+    </div>
+  );
+}
+
+/** The mark of the teacher keeps its first date and cannot be removed: it is the proof for the methodists. */
+export function AckMark({ at, url, lessonId, own }: { at: string | null; url: string; lessonId: number; own: boolean }) {
+  const t = useI18n().t.lesson.review;
+  const toast = useToast();
+  const refresh = useReviewRefresh(lessonId);
+  const mark = useMutation({
+    mutationFn: () => api.post(url),
+    onSuccess: refresh,
+    onError: (e: Error) => toast(e.message, "error"),
+  });
+  return (
+    <div className="mt-3 border-t border-gray-200/70 pt-3 text-sm">
+      {at ? (
+        <span className="inline-flex items-center gap-1.5 text-emerald-700">
+          <CheckCircle2 className="size-4 shrink-0" aria-hidden /> {t.ackAt(fmtDateTime(at))}
+        </span>
+      ) : own ? (
+        <Button variant="secondary" className="w-full sm:w-auto" icon={<Check className="size-4" />} loading={mark.isPending} onClick={() => mark.mutate()}>
+          {t.acknowledge}
+        </Button>
+      ) : (
+        <span className="text-gray-500">{t.notAcknowledged}</span>
+      )}
+    </div>
+  );
+}
+
 /** The conclusion as the teacher and the staff read it. */
-export function ConclusionCard({ conclusion }: { conclusion: Conclusion }) {
+export function ConclusionCard({ conclusion, lessonId, own }: { conclusion: Conclusion; lessonId: number; own: boolean }) {
   const t = useI18n().t.lesson.review;
   const parts: [string, string | null][] = [
     [t.strengths, conclusion.strengths],
@@ -239,6 +293,7 @@ export function ConclusionCard({ conclusion }: { conclusion: Conclusion }) {
             ),
         )}
       </dl>
+      <AckMark at={conclusion.acknowledged_at} url={`/api/lessons/${lessonId}/conclusion/acknowledge`} lessonId={lessonId} own={own} />
     </section>
   );
 }

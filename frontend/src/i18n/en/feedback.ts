@@ -12,10 +12,12 @@ export default {
   receivedSubtitle: "Colleagues' reviews of your open lessons: scores, strengths and recommendations.",
   receivedEmptyTitle: "No reviews of your lessons yet",
   receivedEmptyText:
-    "They will appear here once the methodologist confirms the attendee list of your open lesson and your colleagues fill in the forms.",
+    "They will appear here after colleagues fill in the forms and the methodologist checks the reviews and sends them to you.",
   reviewsOf: (submitted: number, total: number) => `Reviews: ${submitted} of ${total}`,
   replied: "You replied",
   replyAndPdf: "Reply and download PDF",
+  readAndReply: "Read, mark and reply",
+  openLesson: "Open the lesson",
 
   // list of my feedback forms
   listSubtitle: "Feedback forms for the open lessons you attended. Each form must be filled in within 3 days.",
