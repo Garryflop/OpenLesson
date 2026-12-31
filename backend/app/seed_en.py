@@ -97,6 +97,13 @@ COMMENTS = [
     "The lesson meets current expectations for active learning.",
 ]
 
+CONCLUSIONS = [
+    "The lesson reached its goals. The structure and the choice of methods match the level of the group.",
+    "The lesson was held at a good methodological level and can be recommended to colleagues for a visit.",
+    "The goals were reached. We suggest taking the recommendations into account when preparing the next lessons.",
+    "The lesson was active and followed the plan. The experience is worth sharing at a department meeting.",
+]
+
 PLAN = {
     "heading": "Open lesson plan: {topic}",
     "discipline": "Course: {discipline}",
