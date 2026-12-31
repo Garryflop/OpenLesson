@@ -30,6 +30,8 @@ import type {
 } from "../api/types";
 import { useI18n } from "../i18n";
 import { fmtDate, fmtDateTime, score } from "../lib/format";
+import { useHashScroll } from "../lib/hooks";
+import { ConclusionCard, ConclusionEditor, ReviewCheck, ReviewStateBadge } from "./review";
 import { Badge, Button, Card, CardHeader, EmptyState, ErrorBox, Input, Modal, RowsSkeleton, Skeleton, Spinner, Textarea, useConfirm, useToast } from "./ui";
 
 /* ------------------------------------------------------------------ AI */
@@ -568,9 +570,11 @@ export function FeedbackSection({ lesson }: { lesson: LessonDetail }) {
     mutationFn: () => download(`/api/lessons/${lesson.id}/feedback/pdf`, undefined, "feedback.pdf"),
     onError: (e: Error) => toast(e.message, "error"),
   });
+  // notifications and e-mails lead to /lessons/1#feedback
+  useHashScroll(!q.isLoading);
   if (q.isLoading)
     return (
-      <Card className="space-y-3 p-5">
+      <Card id="feedback" className="space-y-3 p-5">
         <Skeleton className="h-5 w-56" />
         <Skeleton className="h-16 w-full" />
         <Skeleton className="h-24 w-full" />
@@ -579,6 +583,7 @@ export function FeedbackSection({ lesson }: { lesson: LessonDetail }) {
   if (q.error) return <ErrorBox error={q.error} />;
   const data = q.data!;
   const titles = Object.fromEntries(data.stats.criteria.map((c) => [String(c.id), c.title]));
+  const checking = lesson.permissions.manage && !data.sent;
   return (
     <Card id="feedback">
       <CardHeader
@@ -586,7 +591,7 @@ export function FeedbackSection({ lesson }: { lesson: LessonDetail }) {
         title={t.title}
         subtitle={t.subtitle(data.stats.submitted, data.stats.total, score(data.stats.overall))}
         action={
-          <div className="flex gap-2">
+          <div className="flex shrink-0 flex-col items-end gap-2 sm:flex-row">
             {data.stats.submitted > 0 && lesson.permissions.manage && (
               <Button size="sm" variant="secondary" loading={ai.isPending} icon={<Sparkles className="size-3.5" />} onClick={() => ai.mutate()}>
                 {t.aiAnalysis}
@@ -599,6 +604,15 @@ export function FeedbackSection({ lesson }: { lesson: LessonDetail }) {
         }
       />
       <div className="space-y-5 px-5 pb-5">
+        <ReviewStateBadge state={data.review_state} />
+        {data.stats.pending.length > 0 && (
+          <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            <div className="font-medium">{t.notSubmitted} ({data.stats.pending.length})</div>
+            <div className="mt-1 text-[13px]">
+              {data.stats.pending.map((p) => `${p.full_name}${p.status === "expired" ? ` (${t.expired})` : ""}`).join(", ")}
+            </div>
+          </div>
+        )}
         {data.stats.submitted > 0 && (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {data.stats.criteria.map((c) => (
@@ -615,6 +629,7 @@ export function FeedbackSection({ lesson }: { lesson: LessonDetail }) {
           </div>
         )}
         {data.ai_summary && <FeedbackSummaryCard analysis={data.ai_summary} />}
+        {data.sent && data.conclusion && <ConclusionCard conclusion={data.conclusion} />}
         {data.items.length === 0 ? (
           <EmptyState title={t.emptyTitle} text={t.emptyText} />
         ) : (
@@ -625,7 +640,7 @@ export function FeedbackSection({ lesson }: { lesson: LessonDetail }) {
                   <div>
                     <div className="font-medium">{f.author?.full_name}</div>
                     <div className="text-xs text-gray-500">
-                      {f.author?.position} · {t.submittedAt(fmtDateTime(f.submitted_at))}
+                      {[f.author?.position, t.submittedAt(fmtDateTime(f.submitted_at))].filter(Boolean).join(" · ")}
                     </div>
                   </div>
                   <Stars value={f.average} />
@@ -666,18 +681,12 @@ export function FeedbackSection({ lesson }: { lesson: LessonDetail }) {
                   </div>
                 ))}
                 {data.can_reply && <ReplyForm feedbackId={f.id} lessonId={lesson.id} />}
+                {checking && <ReviewCheck review={f} lessonId={lesson.id} />}
               </div>
             ))}
           </div>
         )}
-        {data.stats.pending.length > 0 && (
-          <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-            <div className="font-medium">{t.notSubmitted} ({data.stats.pending.length})</div>
-            <div className="mt-1 text-[13px]">
-              {data.stats.pending.map((p) => `${p.full_name}${p.status === "expired" ? ` (${t.expired})` : ""}`).join(", ")}
-            </div>
-          </div>
-        )}
+        {checking && <ConclusionEditor data={data} lessonId={lesson.id} />}
       </div>
     </Card>
   );

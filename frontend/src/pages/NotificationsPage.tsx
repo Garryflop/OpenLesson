@@ -62,7 +62,7 @@ export default function NotificationsPage() {
               key={n.id}
               onClick={() => {
                 if (!n.read_at) read.mutate(n.id);
-                if (n.link) navigate(n.link.split("#")[0]);
+                if (n.link) navigate(n.link);
               }}
               className={clsx("flex w-full gap-3 px-5 py-4 text-left transition hover:bg-gray-50", !n.read_at && "bg-brand-50/40")}
             >

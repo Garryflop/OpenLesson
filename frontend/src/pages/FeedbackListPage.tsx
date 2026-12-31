@@ -44,7 +44,11 @@ function Row({ f }: { f: Item }) {
         </div>
       </div>
       {f.status === "submitted" && <Stars value={f.average} />}
-      <Badge tone={STATUS_TONE[f.status]}>{fb.status[f.status]}</Badge>
+      {open && f.check_status === "returned" ? (
+        <Badge tone="red">{fb.returned}</Badge>
+      ) : (
+        <Badge tone={STATUS_TONE[f.status]}>{fb.status[f.status]}</Badge>
+      )}
       <ChevronRight className="size-4 text-gray-400" />
     </Link>
   );

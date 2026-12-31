@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { AlertCircle, ArrowLeft, Check, CheckCircle2, CloudUpload, Send } from "lucide-react";
+import { AlertCircle, ArrowLeft, Check, CheckCircle2, CloudUpload, Send, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
@@ -160,6 +160,16 @@ export default function FeedbackFormPage() {
           )}
         </p>
       </div>
+
+      {editable && f.check_status === "returned" && (
+        <div role="status" className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <Undo2 className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <div>
+            <div className="font-medium">{fb.returnedBanner}</div>
+            <p className="mt-0.5 whitespace-pre-line">{f.check_note}</p>
+          </div>
+        </div>
+      )}
 
       <Card className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
         <InfoRow label={fb.teacher}>
