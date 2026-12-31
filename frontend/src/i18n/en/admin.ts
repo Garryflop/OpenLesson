@@ -59,7 +59,7 @@ export default {
   control: {
     pageTitle: "Deadline control",
     title: "Deadline control",
-    subtitle: "Materials upload, decisions on missed deadlines, attendee registration and feedback forms",
+    subtitle: "Materials upload, decisions on missed deadlines, attendance sheets, reviews and read marks",
     run: "Run automatic cycle",
     runDone: (parts: string) => `Cycle completed — ${parts}`,
     runNothing: "Cycle completed — no new actions",
@@ -73,6 +73,19 @@ export default {
       title: "No attendance sheet",
       subtitle: "Held lessons without a confirmed attendee list",
       badge: "Confirm",
+    },
+    reviews: {
+      title: "Reviews wait for your check",
+      subtitle: "The collection is over. Accept the reviews, write the conclusion and send it to the teacher",
+      count: (n: number) => `reviews: ${n}`,
+      badge: "Check",
+    },
+    ack: {
+      title: "Not read by the teacher",
+      subtitle: "The reviews and the conclusion are sent, but not all of them are marked as read",
+      empty: "All teachers have read their reviews.",
+      of: (done: number, total: number) => `${done} of ${total}`,
+      cols: { teacher: "Teacher", lesson: "Lesson", sent: "Sent", marked: "Marked", reminders: "Reminders" },
     },
     materials: {
       title: "Awaiting materials",
@@ -182,7 +195,10 @@ export default {
       lesson_confirmed: "Confirmation",
       lesson_annulled: "Annulment",
       lesson_annulled_admin: "Annulment (to responsible staff)",
+      feedback_returned: "Review returned to the author",
+      reviews_collected: "Reviews collected",
       feedback_results: "Feedback results",
+      ack_reminder: "Reminder to read the reviews",
       violation: "Missed deadline",
       violation_admin: "Missed deadline (to responsible staff)",
       deadline_extended: "Deadline extended",
@@ -211,6 +227,8 @@ export default {
       feedbackHint: "days after the lesson",
       feedbackReminder: "Remind about feedback after",
       feedbackReminderHint: "days after the form is sent, separated by commas",
+      ackReminder: "Remind to read the reviews after",
+      ackReminderHint: "days after the reviews are sent to the teacher, separated by commas",
     },
     policy: {
       title: "Missed upload deadline",

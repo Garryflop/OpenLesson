@@ -282,6 +282,16 @@ export interface FeedbackForm extends Feedback {
   editable: boolean;
 }
 
+/** GET /api/acknowledgements: the reviews are with the teacher, but not all of them are marked as read */
+export interface AwaitingAck {
+  lesson: { id: number; topic: string; date: string };
+  teacher: UserBrief;
+  sent_at: string;
+  acknowledged: number;
+  total: number;
+  reminders: number;
+}
+
 export interface LessonFeedback {
   items: Feedback[];
   stats: {
@@ -391,6 +401,7 @@ export type AppSettings = {
   checkin_after_minutes: number;
   feedback_days: number;
   feedback_reminder_days: number[];
+  ack_reminder_days: number[];
   mailing_enabled: boolean;
   demo_clock_offset_minutes: number;
 };
