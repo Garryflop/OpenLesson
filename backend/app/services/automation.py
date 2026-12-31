@@ -12,7 +12,8 @@ can be triggered manually by the administrator.
 | За 3 дня                | Генерация постера AITU и рассылка всем ППС                    |
 | После занятия           | Статус «Проведено», напоминание внести посетителей по явочному листу |
 | В течение 3 дней        | Напоминания о Feedback через 1 и 2 дня                        |
-| По окончании срока      | Подсчёт результатов, AI-анализ, итоговое уведомление          |
+| По окончании срока      | Подсчёт результатов, AI-анализ, отзывы ждут проверки методиста |
+| После отправки отзывов  | Напоминания преподавателю через 3 и 7 дней, пока нет отметок  |
 
 All texts go through ``tr(ru, en, kk)``: notifications are stored in RU, KK and EN, e-mails use the recipient's language.
 """
@@ -327,6 +328,62 @@ def _feedback_reminders(db: Session, lesson: OpenLesson, now: datetime, cfg: dic
             report["feedback_reminders"].append(fb.id)
 
 
+def _ack_reminders(db: Session, now: datetime, cfg: dict, report: dict) -> None:
+    """Closed lessons are not in ``ACTIVE``: the reviews sent to the teacher are looked through separately."""
+    days = list(cfg.get("ack_reminder_days") or [])
+    for lesson in lesson_logic.awaiting_acknowledgement(db):
+        conclusion = lesson.conclusion
+        due_steps = [i for i, d in enumerate(days) if now >= conclusion.sent_at + timedelta(days=d)]
+        if not due_steps or conclusion.ack_reminders > due_steps[-1]:
+            continue
+        conclusion.ack_reminders = due_steps[-1] + 1
+        done, total = lesson_logic.ack_progress(lesson)
+        notify.send(
+            db,
+            lesson.teacher,
+            lambda lesson=lesson, done=done, total=total: Message(
+                kind="ack_reminder",
+                category=tr("Напоминание", "Reminder", "Еске салу"),
+                title=tr("Ознакомьтесь с отзывами об открытом занятии", "Please read the reviews of your open lesson",
+                         "Ашық сабақ туралы пікірлермен танысыңыз"),
+                intro=[
+                    tr(
+                        "Отзывы коллег и заключение учебно-методического отдела ждут вашей отметки «Ознакомлен(а)».",
+                        "Your colleagues' reviews and the conclusion of the methodological department are waiting to be marked as read.",
+                        "Әріптестеріңіздің пікірлері мен оқу-әдістемелік бөлімнің қорытындысы «Таныстым» белгісін күтіп тұр.",
+                    ),
+                    tr(f"Сейчас отмечено {done} из {total}.", f"Marked so far: {done} of {total}.", f"Қазір белгіленгені: {done}/{total}."),
+                ],
+                fields=lesson_fields(lesson),
+                link=f"/lessons/{lesson.id}#feedback",
+                link_label=tr("Открыть отзывы", "Open the reviews", "Пікірлерді ашу"),
+            ),
+            lesson,
+        )
+        if conclusion.ack_reminders == len(days):  # it was the last one, from now on it is up to the methodologists
+            notify.send_many(
+                db,
+                notify.managers(db),
+                lambda lesson=lesson, done=done, total=total: Message(
+                    kind="ack_missing",
+                    category=tr("Контроль", "Follow-up", "Бақылау"),
+                    title=tr(f"Нет отметки об ознакомлении: {lesson.teacher.full_name}",
+                             f"The reviews are not marked as read: {lesson.teacher.full_name}",
+                             f"Танысу белгісі жоқ: {lesson.teacher.full_name}"),
+                    intro=[tr(
+                        f"Преподавателю ушло последнее напоминание. Отмечено {done} из {total}.",
+                        f"The last reminder has been sent to the teacher. Marked: {done} of {total}.",
+                        f"Оқытушыға соңғы еске салу жіберілді. Белгіленгені: {done}/{total}.",
+                    )],
+                    fields=lesson_fields(lesson, with_teacher=True),
+                    link="/admin/control#acknowledgements",
+                ),
+                lesson,
+                email=False,
+            )
+        report["ack_reminders"].append(lesson.id)
+
+
 def process_lesson(db: Session, lesson: OpenLesson, now: datetime, cfg: dict, report: dict) -> None:
     start, end = lesson.start_dt, lesson.end_dt
     status = lesson.status
@@ -399,6 +456,13 @@ def run_cycle(db: Session, now: datetime | None = None) -> dict:
             db.rollback()
             log.exception("Automation failed for lesson %s", lesson.id)
             report["errors"].append(f"lesson {lesson.id}: {exc}")
+    try:
+        _ack_reminders(db, now, cfg, report)
+        db.commit()
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        log.exception("Reminders to acknowledge the reviews failed")
+        report["errors"].append(f"ack reminders: {exc}")
     report["email"] = notify.process_outbox(db)
     report["checked"] = len(lessons)
     report["at"] = now.isoformat()
