@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, MessageSquareWarning, PlayCircle, Upload, Users } from "lucide-react";
+import { AlertTriangle, EyeOff, MessageSquareText, MessageSquareWarning, PlayCircle, Upload, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
-import type { Lesson, UserBrief } from "../../api/types";
+import type { AwaitingAck, Lesson, UserBrief } from "../../api/types";
 import { useAuth, useSystem } from "../../auth";
 import { Badge, Button, Card, CardHeader, CardListSkeleton, EmptyState, PageHeader, RowsSkeleton, usePageTitle, useToast } from "../../components/ui";
 import { useI18n } from "../../i18n";
@@ -19,13 +19,13 @@ interface Missing {
   lesson: { id: number; topic: string; teacher: string; date: string };
 }
 
-function LessonList({ items, badge }: { items: Lesson[]; badge: (l: Lesson) => React.ReactNode }) {
+function LessonList({ items, badge, hash = "" }: { items: Lesson[]; badge: (l: Lesson) => React.ReactNode; hash?: string }) {
   const s = useI18n().t.admin.control;
   if (!items.length) return <p className="px-5 pb-5 text-sm text-gray-500">{s.noLessons}</p>;
   return (
     <div className="divide-y divide-gray-100 border-t border-gray-100">
       {items.map((l) => (
-        <Link key={l.id} to={`/lessons/${l.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-gray-50">
+        <Link key={l.id} to={`/lessons/${l.id}${hash}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-gray-50">
           <div className="min-w-0">
             <div className="truncate text-sm font-medium">{l.topic}</div>
             <div className="text-xs text-gray-500">
@@ -51,6 +51,11 @@ export default function ControlPage() {
     queryFn: () => api.get<Lesson[]>("/api/lessons", { status: ["scheduled", "materials_ready", "violation", "completed"] }),
   });
   const missing = useQuery({ queryKey: ["feedback-control"], queryFn: () => api.get<Missing[]>("/api/feedback-control") });
+  const toCheck = useQuery({
+    queryKey: ["lessons", "to-check"],
+    queryFn: () => api.get<Lesson[]>("/api/lessons", { review_state: ["to_check"] }),
+  });
+  const notRead = useQuery({ queryKey: ["acknowledgements"], queryFn: () => api.get<AwaitingAck[]>("/api/acknowledgements") });
   const run = useMutation({
     mutationFn: () => api.post<Record<string, unknown>>("/api/automation/run"),
     onSuccess: (r) => {
@@ -62,8 +67,8 @@ export default function ControlPage() {
     },
     onError: (e: Error) => toast(e.message, "error"),
   });
-  // the tiles of the home page lead to the cards: #violations, #materials, #attendees
-  useHashScroll(!lessons.isLoading && !missing.isLoading);
+  // the tiles of the home page lead to the cards: #violations, #materials, #attendees, #reviews, #acknowledgements
+  useHashScroll(![lessons, missing, toCheck, notRead].some((q) => q.isLoading));
 
   if (lessons.isLoading) return <CardListSkeleton count={2} />;
   const all = lessons.data ?? [];
@@ -96,6 +101,61 @@ export default function ControlPage() {
         <Card id="attendees">
           <CardHeader icon={<Users className="size-5 text-violet-500" />} title={s.attendees.title} subtitle={s.attendees.subtitle} />
           <LessonList items={completed} badge={() => <Badge tone="violet">{s.attendees.badge}</Badge>} />
+        </Card>
+        <Card id="reviews" className="lg:col-span-2">
+          <CardHeader icon={<MessageSquareText className="size-5 text-sky-600" />} title={s.reviews.title} subtitle={s.reviews.subtitle} />
+          {toCheck.isLoading ? (
+            <RowsSkeleton rows={2} />
+          ) : (
+            <LessonList
+              items={toCheck.data ?? []}
+              hash="#feedback"
+              badge={(l) => (
+                <div className="flex items-center gap-2">
+                  <span className="hidden text-xs text-gray-500 sm:inline">{s.reviews.count(l.feedback_submitted)}</span>
+                  <Badge tone="sky">{s.reviews.badge}</Badge>
+                </div>
+              )}
+            />
+          )}
+        </Card>
+        <Card id="acknowledgements" className="lg:col-span-2">
+          <CardHeader icon={<EyeOff className="size-5 text-gray-500" />} title={s.ack.title} subtitle={s.ack.subtitle} />
+          {notRead.isLoading ? (
+            <RowsSkeleton rows={2} />
+          ) : !notRead.data?.length ? (
+            <p className="px-5 pb-5 text-sm text-gray-500">{s.ack.empty}</p>
+          ) : (
+            <div className="overflow-x-auto border-t border-gray-100">
+              <table className="w-full min-w-[700px] text-sm">
+                <thead className="bg-gray-50 text-left text-xs text-gray-500">
+                  <tr>
+                    <th className="px-5 py-2.5 font-medium">{s.ack.cols.teacher}</th>
+                    <th className="px-3 py-2.5 font-medium">{s.ack.cols.lesson}</th>
+                    <th className="px-3 py-2.5 font-medium">{s.ack.cols.sent}</th>
+                    <th className="px-3 py-2.5 font-medium">{s.ack.cols.marked}</th>
+                    <th className="px-3 py-2.5 font-medium">{s.ack.cols.reminders}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {notRead.data.map((a) => (
+                    <tr key={a.lesson.id}>
+                      <td className="px-5 py-2.5 font-medium">{a.teacher.full_name}</td>
+                      <td className="px-3 py-2.5">
+                        <Link to={`/lessons/${a.lesson.id}#feedback`} className="hover:underline">
+                          {a.lesson.topic}
+                        </Link>
+                        <div className="text-xs text-gray-500">{fmtDate(a.lesson.date)}</div>
+                      </td>
+                      <td className="px-3 py-2.5 text-gray-600">{fmtDateTime(a.sent_at)}</td>
+                      <td className="px-3 py-2.5 tabular">{s.ack.of(a.acknowledged, a.total)}</td>
+                      <td className="px-3 py-2.5 tabular">{a.reminders}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </Card>
         <Card id="materials" className="lg:col-span-2">
           <CardHeader icon={<Upload className="size-5 text-red-500" />} title={s.materials.title} subtitle={s.materials.subtitle} />

@@ -102,9 +102,14 @@ export interface Lesson {
   attendance_count: number;
   feedback_submitted: number;
   feedback_total: number;
+  /** null for the teacher and the colleagues until the methodist sends the reviews */
   avg_score: number | null;
+  review_state: ReviewState | null;
   is_mine: boolean;
 }
+
+/** Step of the review path: authors fill in, the methodist checks, the teacher reads, everything is marked as read. */
+export type ReviewState = "collecting" | "to_check" | "sent" | "acknowledged";
 
 export interface Material {
   id: number;
@@ -242,14 +247,32 @@ export interface Feedback {
   due_at: string;
   submitted_at: string | null;
   updated_at: string;
+  /** when the teacher marked the review as read */
+  acknowledged_at: string | null;
+  /** decision of the methodist: only for the staff and the author of the review */
+  check_status: "accepted" | "returned" | null;
+  check_note: string | null;
   author: UserBrief | null;
   replies: Reply[];
+}
+
+export interface Conclusion {
+  strengths: string | null;
+  recommendations: string | null;
+  summary: string | null;
+  author: UserBrief | null;
+  updated_at: string;
+  sent_at: string | null;
+  acknowledged_at: string | null;
+  reminders: number;
 }
 
 /** GET /api/feedback/received: colleagues' submitted reviews of one of my lessons */
 export interface ReceivedFeedback {
   lesson: Lesson;
+  /** empty until the methodist sends the reviews */
   items: Feedback[];
+  conclusion: Conclusion | null;
 }
 
 export interface FeedbackForm extends Feedback {
@@ -257,6 +280,16 @@ export interface FeedbackForm extends Feedback {
   criteria: Criterion[];
   is_author: boolean;
   editable: boolean;
+}
+
+/** GET /api/acknowledgements: the reviews are with the teacher, but not all of them are marked as read */
+export interface AwaitingAck {
+  lesson: { id: number; topic: string; date: string };
+  teacher: UserBrief;
+  sent_at: string;
+  acknowledged: number;
+  total: number;
+  reminders: number;
 }
 
 export interface LessonFeedback {
@@ -270,6 +303,12 @@ export interface LessonFeedback {
   };
   ai_summary: Analysis<FeedbackSummaryResult> | null;
   can_reply: boolean;
+  review_state: ReviewState | null;
+  /** the reviews are with the teacher */
+  sent: boolean;
+  conclusion: Conclusion | null;
+  /** what is left to do before sending, only for the methodist */
+  blockers: { code: "waiting" | "returned" | "unchecked" | "summary"; text: string }[];
 }
 
 export interface Notification {
@@ -362,6 +401,7 @@ export type AppSettings = {
   checkin_after_minutes: number;
   feedback_days: number;
   feedback_reminder_days: number[];
+  ack_reminder_days: number[];
   mailing_enabled: boolean;
   demo_clock_offset_minutes: number;
 };

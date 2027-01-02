@@ -9,6 +9,10 @@ export default {
     missingHint: "Less than 4 days left, the documents are not uploaded",
     awaiting: "No attendance sheet",
     awaitingHint: "The lesson is over. Enter the attendees and they will get the feedback form",
+    toCheck: "Reviews wait for your check",
+    toCheckHint: "Check the reviews, write the conclusion and send it to the teacher",
+    notRead: "Not read by the teacher",
+    notReadHint: "The reviews are sent, but not all of them are marked",
     ok: "All good",
   },
   myLesson: {
@@ -26,6 +30,7 @@ export default {
   attention: {
     title: "Needs attention",
     confirmAttendees: "Enter the attendance sheet",
+    checkReviews: "Check the reviews",
     deadline: (rel: string) => `Due ${rel}`,
   },
   upcoming: {

@@ -14,6 +14,7 @@ from app.deps import can_view_lesson_details, ensure, get_current_user, require_
 from app.models import (
     AIAnalysis,
     Department,
+    LessonConclusion,
     LessonStatus,
     Location,
     OpenLesson,
@@ -65,6 +66,7 @@ def list_lessons(
     department_id: int | None = None,
     school_id: int | None = None,
     location_id: int | None = None,
+    review_state: list[str] | None = Query(None, description="collecting | to_check | sent | acknowledged"),
     mine: bool = False,
     date_from: date | None = None,
     date_to: date | None = None,
@@ -79,6 +81,7 @@ def list_lessons(
             selectinload(OpenLesson.materials),
             selectinload(OpenLesson.attendances),
             selectinload(OpenLesson.feedbacks),
+            selectinload(OpenLesson.conclusion),
         )
     )
     if year_id:
@@ -93,6 +96,10 @@ def list_lessons(
         stmt = stmt.where(OpenLesson.status.in_(wanted))
     if not (user.is_manager or user.has_role(Role.leadership)):
         stmt = stmt.where(OpenLesson.status != S.draft.value)
+    if review_state:  # the step itself is calculated, the query only leaves out the lessons that cannot match
+        stmt = stmt.outerjoin(LessonConclusion).where(or_(OpenLesson.status == S.feedback.value, LessonConclusion.id.is_not(None)))
+        if not {"sent", "acknowledged"} & set(review_state):
+            stmt = stmt.where(LessonConclusion.sent_at.is_(None))
     if teacher_id:
         stmt = stmt.where(OpenLesson.teacher_id == teacher_id)
     if mine:
@@ -117,7 +124,8 @@ def list_lessons(
             )
         )
     lessons = db.scalars(stmt.order_by(OpenLesson.date, OpenLesson.start_time)).unique().all()
-    return [lesson_out(lesson, user) for lesson in lessons]
+    out = [lesson_out(lesson, user) for lesson in lessons]
+    return [x for x in out if x["review_state"] in review_state] if review_state else out
 
 
 @router.get("/{lesson_id}")

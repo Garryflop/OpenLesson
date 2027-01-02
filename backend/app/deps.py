@@ -35,7 +35,11 @@ require_analytics = require_roles(Role.admin, Role.methodist, Role.dean, Role.le
 
 def can_view_as_staff(user: User, lesson: OpenLesson) -> bool:
     """Методист, администратор, руководство и декан своей школы: видят то, что преподавателю занятия не показывают."""
-    if user.is_manager or user.has_role(Role.leadership):
+    if user.is_manager:
+        return True
+    if lesson.teacher_id == user.id:  # a dean who gives a lesson reads the reviews of it like any other teacher
+        return False
+    if user.has_role(Role.leadership):
         return True
     if user.has_role(Role.dean) and user.managed_school_id:
         dept = lesson.department
@@ -46,6 +50,13 @@ def can_view_as_staff(user: User, lesson: OpenLesson) -> bool:
 def can_view_lesson_details(user: User, lesson: OpenLesson) -> bool:
     """Доступ к служебным разделам карточки (материалы, отзывы, посетители)."""
     return lesson.teacher_id == user.id or can_view_as_staff(user, lesson)
+
+
+def can_view_reviews(user: User, lesson: OpenLesson) -> bool:
+    """Отзывы и средний балл: преподаватель видит их только после отправки методистом."""
+    from app.services.lesson_logic import reviews_released
+
+    return can_view_as_staff(user, lesson) or (lesson.teacher_id == user.id and reviews_released(lesson))
 
 
 def ensure(condition: bool, message: str | None = None, code: int = status.HTTP_403_FORBIDDEN) -> None:

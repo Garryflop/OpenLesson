@@ -21,6 +21,7 @@ const METHODIST_KEYS = [
   "poster_days",
   "feedback_days",
   "feedback_reminder_days",
+  "ack_reminder_days",
 ] as const satisfies readonly (keyof AppSettings)[];
 
 type SetSetting = <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => void;
@@ -67,6 +68,7 @@ function DeadlinesCard({ s, set }: { s: AppSettings; set: SetSetting }) {
         <NumberField label={d.poster} value={s.poster_days} onChange={(v) => set("poster_days", v)} hint={d.daysBefore} />
         <NumberField label={d.feedback} value={s.feedback_days} onChange={(v) => set("feedback_days", v)} hint={d.feedbackHint} />
         <DaysField label={d.feedbackReminder} value={s.feedback_reminder_days} onChange={(v) => set("feedback_reminder_days", v)} hint={d.feedbackReminderHint} />
+        <DaysField label={d.ackReminder} value={s.ack_reminder_days} onChange={(v) => set("ack_reminder_days", v)} hint={d.ackReminderHint} />
       </div>
     </Card>
   );

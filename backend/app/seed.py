@@ -49,6 +49,7 @@ from app.i18n import tr
 from app.services import ai, app_settings, automation, lesson_logic, staff_directory, storage
 
 rng = random.Random(2026)
+review_rng = random.Random(1112)  # a separate generator: the rest of the demo data does not change
 LANG = "ru"  # demo content language: ru | en (``--lang en``)
 DOMAIN = "astanait.edu.kz"
 DEFAULT_DIRECTORY = BASE_DIR / "data" / "private" / "teachers.json"
@@ -144,6 +145,12 @@ COMMENTS = [
     "",
     "Хотелось бы увидеть продолжение темы на следующем открытом занятии.",
     "Занятие соответствует современным требованиям к активному обучению.",
+]
+CONCLUSIONS = [
+    "Цели занятия достигнуты. Структура и выбранные методы соответствуют уровню группы.",
+    "Занятие проведено на хорошем методическом уровне, его можно рекомендовать коллегам для посещения.",
+    "Цели занятия достигнуты. Предлагаем учесть рекомендации при подготовке следующих занятий.",
+    "Занятие прошло активно и по плану. Опытом стоит поделиться на заседании кафедры.",
 ]
 
 
@@ -366,6 +373,8 @@ class Spec:
     fb_share: float = 0.8  # share of observers who submit feedback
     confirm_after_h: float | None = 3  # organizer confirms the attendance list N hours after the end
     feedback_authors: list = field(default_factory=list)  # user keys forced to be observers (pending feedback)
+    check_after_h: float | None = 4  # the methodologist checks and sends the reviews N hours after the collection; None = not yet
+    marks: int | None = None  # how many «acknowledged» marks the teacher has made; None = all
 
 
 def _rooms(db) -> list[Location]:
@@ -464,7 +473,12 @@ def simulate(db, items: list[tuple[OpenLesson, Spec]], users: dict, until: datet
             due = end + timedelta(days=int(cfg["feedback_days"]))
             for d_ in (1, 2):
                 at(confirm_t + timedelta(days=d_, minutes=5), None, 2)
-            at(max(due, confirm_t + timedelta(hours=24)) + timedelta(minutes=2), None, 2)
+            closed_t = max(due, confirm_t + timedelta(hours=24)) + timedelta(minutes=2)
+            at(closed_t, None, 2)
+            if spec.check_after_h is not None:
+                sent_t = closed_t + timedelta(hours=spec.check_after_h)
+                at(sent_t, (lambda l=lesson: check_and_send(db, l, methodist)))
+                at(sent_t + timedelta(hours=review_rng.uniform(3, 40)), (lambda l=lesson, n=spec.marks: acknowledge(db, l, n)))
 
     events.sort(key=lambda e: (e[0], e[1]))
     for t, _, fn in events:
@@ -496,6 +510,33 @@ def submit_feedback(db, lesson: OpenLesson, author: User) -> None:
         f"Получен отзыв от {name}", f"Review received from {name}", f"{name} пікір қалдырды"
     ), author)
     db.commit()
+
+
+def check_and_send(db, lesson: OpenLesson, methodist: User) -> None:
+    """The methodologist accepts the reviews, writes the conclusion and sends everything to the teacher."""
+    if lesson.status != LessonStatus.closed.value:  # e.g. an annulled lesson
+        return
+    reviews = lesson_logic.submitted_reviews(lesson)
+    for fb in reviews:
+        lesson_logic.check_review(db, fb, methodist, accept=True)
+    conclusions = seed_en.CONCLUSIONS if LANG == "en" else CONCLUSIONS
+    lesson_logic.save_conclusion(
+        db, lesson, methodist,
+        strengths="\n".join(fb.strengths for fb in reviews[:2]),
+        recommendations="\n".join(dict.fromkeys(fb.improvements for fb in reviews[:3])),
+        summary=review_rng.choice(conclusions),
+    )
+    lesson_logic.send_reviews(db, lesson, methodist)
+
+
+def acknowledge(db, lesson: OpenLesson, marks: int | None) -> None:
+    if lesson.conclusion is None or lesson.conclusion.sent_at is None:
+        return
+    reviews = lesson_logic.submitted_reviews(lesson)
+    for fb in reviews[:marks]:
+        lesson_logic.acknowledge_review(db, fb, lesson.teacher)
+    if marks is None or marks > len(reviews):
+        lesson_logic.acknowledge_conclusion(db, lesson, lesson.teacher)
 
 
 # ------------------------------------------------------------------ main
@@ -564,8 +605,9 @@ def run(reset: bool, directory: Path | None, lang: str = "ru") -> None:
             Spec(next(c), -30, "11:00", observers=5),
             Spec(next(c), -24, "14:00", 80, observers=4, fb_share=0.75),
             Spec(next(c), -19, "10:00", uploads={"presentation": 9, "plan": None}),
-            Spec(next(c), -13, "13:00", observers=6),
-            Spec(next(c), -8, "09:00", 80, observers=5),
+            # every step of the review path: sent but not acknowledged in full, waiting for the check, being collected
+            Spec(next(c), -13, "13:00", observers=6, check_after_h=117, marks=1),
+            Spec(next(c), -8, "09:00", 80, observers=5, check_after_h=None),
             Spec(next(c), -2, "15:00", observers=4, fb_share=0.5, feedback_authors=[demo_teacher, observer_demo]),
             Spec(next(c), -1, "11:00", observers=5, confirm_after_h=None),  # held; attendees not entered yet
             Spec(next(c), 1, "10:00", room="C1.2.243K"),
@@ -579,6 +621,7 @@ def run(reset: bool, directory: Path | None, lang: str = "ru") -> None:
             Spec(next(c), 27, "14:00"),
             Spec(next(c), 33, "11:00"),
         ]
+        cur_specs[3].teacher = demo_teacher  # the reviews the demo teacher has to acknowledge
 
         def at_time(moment: datetime) -> None:
             clock.set_offset(int((moment - clock.real_now()).total_seconds() // 60))
@@ -606,6 +649,7 @@ def run(reset: bool, directory: Path | None, lang: str = "ru") -> None:
         from collections import Counter
 
         print("Готово. Статусы занятий:", dict(Counter(l.status for l in lessons)))
+        print("Этапы отзывов:", dict(Counter(lesson_logic.review_state(l) for l in lessons if lesson_logic.review_state(l))))
         print("Демо-вход на странице входа. Преподаватель с занятием и формой Feedback:", users[demo_teacher].full_name)
 
 

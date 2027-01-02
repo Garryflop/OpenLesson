@@ -92,14 +92,15 @@ def test_full_cycle(client, db, world):
     db.refresh(fb2)
     assert fb2.reminders_sent == 2
 
-    # teacher sees feedback, can reply but cannot edit
     teacher = World.auth(world.teacher)
-    r = client.get(f"/api/lessons/{lesson.id}/feedback", headers=teacher)
-    assert r.status_code == 200 and len(r.json()["items"]) == 1
-    assert r.json()["items"][0]["author"]["full_name"] == world.obs1.full_name
-    assert client.put(f"/api/feedback/{fb1.id}", headers=teacher, json={"scores": scores}).status_code == 403
-    assert client.post(f"/api/feedback/{fb1.id}/replies", headers=teacher, json={"text": "Спасибо!"}).status_code == 201
-    assert client.post(f"/api/feedback/{fb1.id}/replies", headers=World.auth(world.obs2), json={"text": "x"}).status_code == 403
+    methodist = World.auth(world.methodist)
+    lesson_url = f"/api/lessons/{lesson.id}"
+    review_url = f"/api/feedback/{fb1.id}"
+    conclusion_url = f"{lesson_url}/conclusion"
+    hidden = client.get(f"{lesson_url}/feedback", headers=teacher)
+    assert hidden.status_code == 200
+    assert hidden.json()["items"] == [] and hidden.json()["conclusion"] is None
+    assert client.post(f"{review_url}/acknowledge", headers=teacher).status_code == 400
 
     # 3 days after: window closes, results + AI summary
     db.refresh(lesson)
@@ -110,11 +111,42 @@ def test_full_cycle(client, db, world):
     assert lesson.status == "closed"
     assert fb2.status == "expired"
     assert db.scalar(select(AIAnalysis).where(AIAnalysis.kind == "feedback")) is not None
+    assert "reviews_collected" in _kinds(db, world.methodist)
+    assert "feedback_results" not in _kinds(db, world.teacher)
+
+    # A conclusion alone cannot release an unchecked review.
+    summary = "The lesson met its goals."
+    assert client.put(conclusion_url, headers=methodist, json={"summary": summary}).status_code == 200
+    assert client.post(f"{conclusion_url}/send", headers=methodist).status_code == 400
+    check = client.post(f"{review_url}/check", headers=methodist, json={"decision": "accept"})
+    assert check.status_code == 200, check.text
+    assert client.get(f"{lesson_url}/feedback", headers=teacher).json()["items"] == []
+    assert client.post(f"{conclusion_url}/send", headers=methodist).status_code == 200
+    r = client.get(f"/api/lessons/{lesson.id}/feedback", headers=teacher)
+    assert r.status_code == 200 and len(r.json()["items"]) == 1
+    assert r.json()["items"][0]["author"]["full_name"] == world.obs1.full_name
+    assert client.put(f"/api/feedback/{fb1.id}", headers=teacher, json={"scores": scores}).status_code == 403
+    assert client.post(f"/api/feedback/{fb1.id}/replies", headers=teacher, json={"text": "Спасибо!"}).status_code == 201
+    assert client.post(f"/api/feedback/{fb1.id}/replies", headers=World.auth(world.obs2), json={"text": "x"}).status_code == 403
+
     assert "feedback_results" in _kinds(db, world.teacher)
     assert "feedback_missing" in _kinds(db, world.admin)
 
     r = client.get(f"/api/lessons/{lesson.id}/feedback/pdf", headers=teacher)
     assert r.status_code == 200 and r.content.startswith(b"%PDF")
+
+    assert client.post(f"{review_url}/acknowledge", headers=World.auth(world.obs2)).status_code == 403
+    mark = client.post(f"{review_url}/acknowledge", headers=teacher)
+    assert mark.status_code == 200 and mark.json()["acknowledged_at"]
+    again = client.post(f"{review_url}/acknowledge", headers=teacher)
+    assert again.json()["acknowledged_at"] == mark.json()["acknowledged_at"]
+    [pending] = client.get("/api/acknowledgements", headers=methodist).json()
+    assert (pending["lesson"]["id"], pending["acknowledged"], pending["total"]) == (lesson.id, 1, 2)
+    assert client.post(f"{conclusion_url}/acknowledge", headers=teacher).status_code == 200
+    results = client.get(f"{lesson_url}/feedback", headers=teacher).json()
+    assert results["review_state"] == "acknowledged"
+    assert results["conclusion"]["summary"] == summary
+    assert client.get("/api/acknowledgements", headers=methodist).json() == []
 
 
 def test_auto_annulment_notifies_responsible(db, world):

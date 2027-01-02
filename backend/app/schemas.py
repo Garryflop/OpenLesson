@@ -1,4 +1,5 @@
 from datetime import date, datetime, time
+from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
@@ -116,6 +117,17 @@ class FeedbackIn(BaseModel):
 
 class ReplyIn(BaseModel):
     text: str = Field(min_length=1, max_length=4000)
+
+
+class CheckIn(BaseModel):
+    decision: Literal["accept", "return"]
+    note: str | None = Field(None, max_length=1000, description="What the author should correct, required for «return»")
+
+
+class ConclusionIn(BaseModel):
+    strengths: str | None = Field(None, max_length=8000)
+    recommendations: str | None = Field(None, max_length=8000)
+    summary: str | None = Field(None, max_length=8000)
 
 
 class CriterionIn(BaseModel):

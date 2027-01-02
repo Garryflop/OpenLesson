@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { AlertTriangle, ArrowRight, BarChart3, CalendarDays, ClipboardCheck, MapPin, MessageSquareText, Upload, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, BarChart3, CalendarDays, ClipboardCheck, EyeOff, MapPin, MessageSquareText, Upload, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
-import type { Feedback, Lesson } from "../api/types";
+import type { AwaitingAck, Feedback, Lesson } from "../api/types";
 import { useAuth, useSystem } from "../auth";
 import { DeadlineChip } from "../components/lesson";
 import { Badge, Button, Card, CardHeader, EmptyState, RowsSkeleton, Skeleton, Stat, StatusBadge, usePageTitle } from "../components/ui";
@@ -118,6 +118,12 @@ export default function HomePage() {
     queryFn: () => api.get<Lesson[]>("/api/lessons", { status: ["violation", "completed", "scheduled"] }),
     enabled: isManager,
   });
+  const toCheck = useQuery({
+    queryKey: ["lessons", "to-check"],
+    queryFn: () => api.get<Lesson[]>("/api/lessons", { review_state: ["to_check"] }),
+    enabled: isManager,
+  });
+  const notRead = useQuery({ queryKey: ["acknowledgements"], queryFn: () => api.get<AwaitingAck[]>("/api/acknowledgements"), enabled: isManager });
 
   const myNext = mine.data?.find((l) => l.date >= today && l.status !== "annulled");
   const tasks = (feedback.data ?? []).filter((f) => f.status === "pending" || f.status === "draft");
@@ -134,7 +140,7 @@ export default function HomePage() {
       </div>
 
       {isManager && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <TaskTile
             count={counted(violations)}
             label={h.stats.violations}
@@ -155,6 +161,20 @@ export default function HomePage() {
             hint={h.stats.awaitingHint}
             icon={<Users className="text-violet-500" />}
             to="/admin/control#attendees"
+          />
+          <TaskTile
+            count={toCheck.data?.length}
+            label={h.stats.toCheck}
+            hint={h.stats.toCheckHint}
+            icon={<MessageSquareText className="text-sky-600" />}
+            to="/admin/control#reviews"
+          />
+          <TaskTile
+            count={notRead.data?.length}
+            label={h.stats.notRead}
+            hint={h.stats.notReadHint}
+            icon={<EyeOff className="text-gray-500" />}
+            to="/admin/control#acknowledgements"
           />
         </div>
       )}
@@ -194,7 +214,7 @@ export default function HomePage() {
         </Card>
       </div>
 
-      {isManager && (violations.length > 0 || awaiting.length > 0 || missing.length > 0) && (
+      {isManager && violations.length + missing.length + awaiting.length + (toCheck.data?.length ?? 0) > 0 && (
         <Card>
           <CardHeader
             icon={<ClipboardCheck className="size-5" />}
@@ -216,6 +236,9 @@ export default function HomePage() {
             ))}
             {awaiting.map((l) => (
               <LessonRow key={l.id} l={l} extra={<Badge tone="violet">{h.attention.confirmAttendees}</Badge>} />
+            ))}
+            {toCheck.data?.map((l) => (
+              <LessonRow key={l.id} l={l} extra={<Badge tone="sky">{h.attention.checkReviews}</Badge>} />
             ))}
           </div>
         </Card>
